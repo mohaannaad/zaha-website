@@ -1,0 +1,102 @@
+/* Particle engine: one cloud of points that becomes the ZAHA mark, then each product.
+   No dependencies. window.ZahaCloud(canvas, {rtl}) -> {set(position), ready} */
+window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
+  if (!gl) return null;
+  const small = innerWidth < 821, N = small ? 14000 : 38000, R = Math.random, TAU = Math.PI * 2;
+  const QR = window.ZAHA_QR, qrOn = [];
+  QR.forEach((r, y) => [...r].forEach((c, x) => c === '1' && qrOn.push([x, y])));
+  const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const petals = [56.6, 26.7, -33.4, -63.3].map(d => d * Math.PI / 180);
+
+  const shapes = {
+    mark(i) { // four ellipses and a circle, taken from the logo geometry, each tilted in depth
+      const k = i % 9, core = k === 8, edge = R() < .36, t = R() * TAU, r = edge ? 1 - R() * .025 : Math.sqrt(R());
+      if (core) return [Math.cos(t) * .455 * r, Math.sin(t) * .455 * r, (R() - .5) * .12];
+      const p = k % 4, x = Math.cos(t) * 1.08 * r, y = Math.sin(t) * .62 * r, tilt = (p % 2 ? 1 : -1) * .42;
+      const [a, b] = rot(x, y * Math.cos(tilt), petals[p]); return [a, b, y * Math.sin(tilt)];
+    },
+    drop() { // water
+      const t = Math.acos(1 - 2 * R()), a = R() * TAU, s = Math.sin(t) * Math.pow(Math.sin(t / 2), 1.6) * .98, k = R() < .72 ? 1 : Math.cbrt(R());
+      return [s * Math.cos(a) * k, Math.cos(t) * 1.12 * k + .05, s * Math.sin(a) * k];
+    },
+    card() { // membership card
+      const w = 1.18, h = .74, z = (R() - .5) * .05, u = R();
+      if (u < .3) { const p = R() * (w + h) * 2, j = () => (R() - .5) * .02; return p < w * 2 ? [p - w, (R() < .5 ? h : -h) + j(), z] : [(R() < .5 ? w : -w) + j(), p - w * 2 - h, z]; }
+      if (u < .45) { const a = R() * TAU, r = Math.sqrt(R()) * .2; return [-.66 + Math.cos(a) * r, .2 + Math.sin(a) * r, z + .1]; }
+      if (u < .62) { const a = R() * Math.PI, r = Math.sqrt(R()) * .37; return [-.66 + Math.cos(a) * r, -.44 + Math.sin(a) * r * .95, z + .1]; }
+      if (u < .84) { const l = R() * 4 | 0, L = [.92, .62, .78, .4][l]; return [-.06 + R() * L, .36 - l * .24 + (R() - .5) * .07, z + .1]; }
+      return [(R() * 2 - 1) * w, (R() * 2 - 1) * h, z];
+    },
+    care() { // medical cross
+      const a = 1.05, b = .36, z = (R() - .5) * .5, v = R() < .5;
+      let x = (R() * 2 - 1) * a, y = (R() * 2 - 1) * b;
+      if (R() < .62) { if (Math.abs(x) > b && R() < .75) y = Math.sign(y) * b; else if (Math.abs(x) > b) x = Math.sign(x) * a; }
+      return v ? [y, x, z] : [x, y, z];
+    },
+    move(i) { // two databases and the stream between them
+      if (i % 10 < 3) { const t = R(), l = (i % 5) - 2; return [-.62 + t * 1.24, Math.sin(t * Math.PI) * (.3 + l * .17) + l * .04, (R() - .5) * .1 + l * .1]; }
+      const s = R() < .5 ? -1 : 1, d = R() * 3 | 0, a = R() * TAU, top = R() < .45, r = top ? Math.sqrt(R()) * .42 : .42;
+      return [s * .98 + Math.cos(a) * r, (d - 1) * .47 + (top ? .19 : (R() - .5) * .38), Math.sin(a) * r];
+    },
+    code(i) { // QR
+      const [x, y] = qrOn[i % qrOn.length], s = 1.86 / 21; return [(x - 10 + (R() - .5) * .86) * s, (10 - y + (R() - .5) * .86) * s, (R() - .5) * .07];
+    }
+  };
+  const order = ['mark', 'drop', 'card', 'care', 'move', 'code'];
+  const buf = order.map(n => {
+    const a = new Float32Array(N * 3); for (let i = 0; i < N; i++) a.set(shapes[n](i), i * 3);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b;
+  });
+  const seed = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) seed[i] = R();
+  const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seed, gl.STATIC_DRAW);
+
+  const VS = `attribute vec3 a,b,s;uniform float m,t,asp,scale,dpr,intro,sway;uniform vec2 off,mouse;varying vec3 c;varying float al;
+  void main(){
+    float p=smoothstep(0.,1.,clamp(m*1.7-s.x*.7,0.,1.));
+    vec3 q=mix(a,b,p);float go=sin(p*3.14159);
+    vec3 sw=vec3(sin(q.y*3.+t*.6+s.y*6.),cos(q.x*3.+t*.5+s.z*6.),sin(q.x*2.+s.x*6.));
+    q+=sw*(.009+go*.34);
+    float far=(1.-intro)*(1.+s.y*2.);q=mix(q,normalize(s-.5)*3.2,clamp(far-s.x*(1.-intro),0.,1.));
+    float r=sin(t*.35)*.38*sway+mouse.x*.3+go*.5,u=mouse.y*.22;
+    q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;q.yz=mat2(cos(u),-sin(u),sin(u),cos(u))*q.yz;
+    float d=3.4/(3.4-q.z);vec2 xy=q.xy*scale*d;
+    gl_Position=vec4(xy.x/asp+off.x,xy.y+off.y,0.,1.);
+    gl_PointSize=dpr*(1.5+s.y*s.y*2.6)*d;
+    c=s.z<.62?vec3(.98,.6,.13):(s.z<.84?vec3(.95,.32,.04):vec3(1.,.78,.5));
+    al=(.34+.4*s.x)*clamp(d*d*.95,.3,1.2)*min(1.,intro*1.6);
+  }`;
+  const FS = `precision mediump float;varying vec3 c;varying float al;void main(){float d=length(gl_PointCoord-.5),a=min(1.,al*1.75)*smoothstep(.5,.28,d);gl_FragColor=vec4(vec3(c.r,c.g*.92,c.b*.7)*a,a);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
+  const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
+  const U = n => gl.getUniformLocation(P, n), u = Object.fromEntries('m t asp scale dpr intro sway off mouse'.split(' ').map(n => [n, U(n)]));
+  const at = (n, b) => { const l = gl.getAttribLocation(P, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0); };
+  at('s', sb); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  let dpr, asp, W, H;
+  const size = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight; asp = W / H;
+    canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  size(); addEventListener('resize', size);
+
+  let target = 0, pos = 0, mx = 0, my = 0, tx = 0, ty = 0, on = true, t0 = performance.now();
+  if (!still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+  // where the cloud sits at each stop: hero to the end side, then alternating
+  const place = i => W < 821 ? [0, i ? .36 : .4, asp * (i === 4 ? .6 : i ? .72 : .78)] : [[.46, -.45, .42, -.45, .41, -.45][i] * (rtl ? -1 : 1), i ? 0 : .02, Math.min(i ? .66 : .72, asp * .4) * (i === 4 ? .88 : 1)];
+  const frame = now => {
+    if (on) {
+      const t = (now - t0) / 1000; pos += (target - pos) * (still ? 1 : .085); mx += (tx - mx) * .05; my += (ty - my) * .05;
+      const i = Math.min(order.length - 2, Math.floor(pos)), f = Math.min(1, pos - i), e = f * f * (3 - 2 * f), A = place(i), B = place(i + 1), L = k => A[k] + (B[k] - A[k]) * e;
+      const intro = still ? 1 : 1 - Math.pow(1 - Math.min(1, t / 2.4), 4);
+      at('a', buf[i]); at('b', buf[i + 1]);
+      gl.uniform1f(u.m, f); gl.uniform1f(u.t, still ? 0 : t); gl.uniform1f(u.asp, asp); gl.uniform1f(u.scale, L(2)); gl.uniform1f(u.dpr, dpr * (small ? .85 : 1) * 1.05); gl.uniform1f(u.intro, intro); gl.uniform1f(u.sway, 1);
+      gl.uniform2f(u.off, L(0), L(1)); gl.uniform2f(u.mouse, mx, my);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(canvas.parentElement.parentElement);
+  return { set: v => { target = Math.max(0, Math.min(order.length - 1, v)); } };
+};
