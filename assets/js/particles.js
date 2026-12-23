@@ -83,7 +83,11 @@ window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
   let target = 0, pos = 0, mx = 0, my = 0, tx = 0, ty = 0, on = true, t0 = performance.now();
   if (!still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   // where the cloud sits at each stop: hero to the end side, then alternating
-  const place = i => W < 821 ? [0, i ? .32 : .34, asp * (i === 4 ? .46 : .54)] : [[.44, -.42, .42, -.42, .42, -.42][i] * (rtl ? -1 : 1), i ? 0 : .06, Math.min(i ? .46 : .5, asp * .28) * (i === 4 ? .9 : 1)];
+  const place = i => {
+    if (W < 821) return [0, i ? .32 : .34, asp * (i === 4 ? .46 : .54)];
+    const x = .47 * Math.min(W * .92, 1376) / W; // keeps the shape next to its text on wide screens
+    return [(i % 2 ? -x : x) * (rtl ? -1 : 1), i ? 0 : -.03, Math.min(i ? .48 : .54, asp * .29) * (i === 4 ? .9 : 1)];
+  };
   const frame = now => {
     if (on) {
       const t = (now - t0) / 1000; pos += (target - pos) * (still ? 1 : .085); mx += (tx - mx) * .05; my += (ty - my) * .05;

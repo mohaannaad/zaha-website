@@ -5,7 +5,7 @@
 @font-face{font-family:Alexandria;font-weight:100 900;src:url(../fonts/alexandria-arabic-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:Alexandria;font-weight:100 900;src:url(../fonts/alexandria-latin-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 :root{
-  --paper:#f4f5f8;--navy:#0d1239;--deep:#080b26;--lift:#1a2158;--amber:#fbae3c;--flame:#f76514;--sand:#fdd69d;--mist:#eef0f7;--ink:#0d1239;--soft:#575c82;--haze:#b4b9d9;
+  --paper:#f1f3f7;--navy:#0d1239;--deep:#080b26;--lift:#1a2158;--amber:#fbae3c;--flame:#f76514;--sand:#fdd69d;--mist:#eef0f7;--ink:#0d1239;--soft:#575c82;--haze:#b4b9d9;
   --font:Onest,system-ui,sans-serif;--title:Philosopher,Georgia,serif;--track:-.012em;--lh:1.1;
   --x:clamp(1.25rem,4vw,4rem);--r:clamp(1.5rem,2.6vw,2.6rem);--ease:cubic-bezier(.16,1,.3,1);
   --coal:#191919;
@@ -67,22 +67,26 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 /* Particle story */
 .story{position:relative;color:var(--navy);background:var(--paper)}
 .sky{background:var(--paper);position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;overflow:hidden}
-  .sky canvas{position:relative;width:100%;height:100%;display:block}
+/* Oversized logo petals, barely tinted, turning slowly behind everything */
+.aura{position:absolute;left:50%;top:50%;width:max(118vw,150vh);translate:-50% -50%;animation:turn 160s linear infinite;will-change:transform}
+.aura path{fill:#fff;fill-opacity:.11;stroke:var(--amber);stroke-opacity:.42;stroke-width:1px;vector-effect:non-scaling-stroke}
+.story .wrap{max-width:86rem}
+.sky canvas{position:relative;width:100%;height:100%;display:block}
 .hero,.step{position:relative;min-height:100svh;display:flex;align-items:center}
-.hero{align-items:flex-end;padding-bottom:clamp(2rem,5vh,4rem)}
+.hero{padding-top:5rem}
 .hero .wrap{width:100%}
-.hero h1{font-size:var(--d1);max-width:11em;color:var(--navy)}
-.hero-row{display:flex;gap:2rem 4rem;align-items:flex-end;justify-content:space-between;margin-top:clamp(1.8rem,4vh,3.2rem);flex-wrap:wrap}
+.hero h1{font-size:var(--d1);max-width:8.4em;color:var(--navy)}
+.hero-row{display:grid;gap:2rem;margin-top:1.6rem}
 .hero-row p{max-width:33em;color:var(--soft);font-size:1.06rem}
 .btns{display:flex;gap:.7rem;flex-wrap:wrap}
-.step{min-height:135svh}
-.step .wrap{width:100%;display:flex}
+.step{min-height:135svh;align-items:stretch}
+.step .wrap{width:100%;display:flex;align-items:flex-start;padding-block:32svh 30svh}
 .step:nth-of-type(odd) .wrap{justify-content:flex-end}
-.step-in{width:min(100%,31rem)}
+.step-in{width:min(100%,31rem);position:sticky;top:calc(50svh - 7.5rem)}
 .step h2{font-size:var(--d2)}
 .step p{margin-top:1rem;color:var(--soft);font-size:1.06rem;max-width:29em}
 .tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.8rem}
-.tags li{padding:.4rem .95rem;border-radius:99rem;background:#fff;font-size:.92rem}
+.tags li{padding:.4rem .95rem;border-radius:99rem;background:#fff;box-shadow:inset 0 0 0 1px rgba(13,18,57,.07);font-size:.92rem}
 .rail{position:absolute;inset-inline-end:calc(var(--x)*.45);top:50%;translate:0 -50%;display:grid;gap:.6rem;opacity:0;transition:opacity .5s}
 .rail.show{opacity:1}
 .rail i{width:.45rem;height:.45rem;border-radius:9rem;background:rgba(13,18,57,.22);transition:height .6s var(--ease),background .4s}
@@ -199,10 +203,13 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
   .nav>.lang{display:block;margin-top:1.2rem;font-size:1.2rem}
 }
 @media(max-width:820px){
+  .hero{align-items:flex-end;padding-bottom:2.5rem}
   .step{align-items:flex-end;padding-bottom:9svh;min-height:125svh}
+  .step .wrap{padding-block:0}.step-in{position:static}
+  .aura{top:32%;width:190vw}
   .step:nth-of-type(n) .wrap{justify-content:flex-start}
   .rail{display:none}
-  .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(244,245,248,0) 45%,var(--paper) 75%)}
+  .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(241,243,247,0) 45%,var(--paper) 75%)}
   .head,.reg{grid-template-columns:1fr}.serv li{grid-template-columns:1fr}
   .bento>*{grid-column:1/-1!important}.c1{min-height:27rem}
   .slips{inset:-20% -10% 30% 25%}[dir=rtl] .slips{inset:-20% 25% 30% -10%}
