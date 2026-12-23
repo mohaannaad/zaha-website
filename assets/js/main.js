@@ -11,14 +11,32 @@
   }
 
   /* Header */
-  const header = $('.header'), burger = $('.burger'), nav = $('.nav');
-  const menu = o => { nav.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); if (lenis) o ? lenis.stop() : lenis.start(); };
+  const header = $('.header'), burger = $('.burger'), nav = $('.nav'), glow = $('.glow'), subBtn = $('.sub-btn'), sub = $('.sub');
+  const setSub = o => { sub.classList.toggle('open', o); subBtn.setAttribute('aria-expanded', o); };
+  const menu = o => { nav.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); if (!o) setSub(false); if (lenis) o ? lenis.stop() : lenis.start(); };
   burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
+  subBtn.addEventListener('click', () => setSub(!sub.classList.contains('open')));
   $$('.nav a').forEach(a => a.addEventListener('click', () => menu(false)));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); burger.focus(); } });
-  let last = 0;
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 6) { header.classList.toggle('up', y > last && y > 300 && !nav.classList.contains('open')); last = y; } }, { passive: true });
-  $$('.nav a[href^="#"]').forEach(a => { const s = $(a.getAttribute('href')); s && ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: x => a.classList.toggle('now', x.isActive) }); });
+  document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) setSub(false); });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (sub.classList.contains('open')) { setSub(false); subBtn.focus(); } else if (nav.classList.contains('open')) { menu(false); burger.focus(); }
+  });
+  /* The light under the bar slides to the section being read */
+  const items = $$('[data-spy]'); let current;
+  const light = () => {
+    if (!current) { glow.style.opacity = 0; return; }
+    const r = current.getBoundingClientRect(), h = header.getBoundingClientRect();
+    glow.style.opacity = 1; glow.style.width = r.width + 'px'; glow.style.transform = `translateX(${r.left - h.left}px)`;
+  };
+  const spy = () => {
+    header.classList.toggle('scrolled', scrollY > 30);
+    const mid = innerHeight * .45; let next = items[0];
+    items.forEach(i => { const s = i.dataset.spy && $(i.dataset.spy); if (s && s.getBoundingClientRect().top <= mid) next = i; });
+    if ($('#contact').getBoundingClientRect().top <= mid) next = null;
+    if (next !== current) { current = next; items.forEach(i => i.classList.toggle('now', i === current)); light(); }
+  };
+  addEventListener('scroll', spy, { passive: true }); addEventListener('resize', light); spy(); document.fonts.ready.then(light);
 
   /* Particle story follows the scroll */
   const cloud = ZahaCloud($('.sky canvas'), { rtl, still }), steps = $$('.step'), dots = $$('.rail i'), rail = $('.rail'), heroIn = $('.hero .wrap');

@@ -9,16 +9,22 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.className='js'</script>
-<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#solutions">Skip to content</a>
 <header class="header">
-  <a class="logo" href="#top"><img src="assets/img/zaha-logo-on-dark.svg" alt="ZAHA Technology Solutions" width="59" height="59"></a>
-  <nav class="nav" id="nav" aria-label="Menu"><a href="#solutions">Solutions</a><a href="#numbers">In numbers</a><a href="#about">About</a><a href="#clients">Clients</a><a class="lang" lang="ar" href="ar/index.html">العربية</a></nav>
-  <a class="lang" lang="ar" href="ar/index.html">العربية</a>
-  <a class="btn" style="--dot:#fff;--fg2:var(--navy)" href="#contact">Contact us</a>
+  <a class="logo" href="#top"><img src="assets/img/zaha-logo.svg" alt="ZAHA Technology Solutions" width="56" height="56"></a>
+  <nav class="nav" id="nav" aria-label="Menu">
+    <a href="#top" data-spy>Home</a>
+    <div class="has-sub" data-spy="#solutions"><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub">Solutions</button>
+      <div class="sub" id="sub"><a href="#s0">Utilities billing</a><a href="#s1">Syndicate management</a><a href="#s2">Medical management</a><a href="#s3">Data migration</a><a href="#s4">Verum Code</a></div></div>
+    <a href="#numbers" data-spy="#numbers">In numbers</a><a href="#about" data-spy="#about">About</a><a href="#clients" data-spy="#clients">Clients</a>
+    <a class="lang" lang="ar" href="ar/index.html">العربية</a>
+  </nav>
+  <div class="duo"><a class="lang" lang="ar" href="ar/index.html">العربية</a><a class="btn dark" href="#contact">Contact us</a></div>
   <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"></button>
+  <i class="glow" aria-hidden="true"></i>
 </header>
 <main id="top">
 <div class="story">
@@ -73,6 +79,6 @@
 <script src="assets/js/lenis.min.js"></script>
 <script src="assets/js/qr.js"></script>
 <script src="assets/js/particles.js"></script>
-<script src="assets/js/main.js"></script>
+<script src="assets/js/main.js?v=3"></script>
 </body>
 </html>

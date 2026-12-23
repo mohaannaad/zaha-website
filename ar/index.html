@@ -9,16 +9,22 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.className='js'</script>
-<link rel="stylesheet" href="../assets/css/style.css?v=2">
+<link rel="stylesheet" href="../assets/css/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#solutions">انتقل إلى المحتوى</a>
 <header class="header">
-  <a class="logo" href="#top"><img src="../assets/img/zaha-logo-on-dark.svg" alt="زها للحلول التكنولوجية" width="59" height="59"></a>
-  <nav class="nav" id="nav" aria-label="القائمة"><a href="#solutions">الحلول</a><a href="#numbers">أرقامنا</a><a href="#about">عن الشركة</a><a href="#clients">عملاؤنا</a><a class="lang" lang="en" href="../index.html">English</a></nav>
-  <a class="lang" lang="en" href="../index.html">English</a>
-  <a class="btn" style="--dot:#fff;--fg2:var(--navy)" href="#contact">اتصل بنا</a>
+  <a class="logo" href="#top"><img src="../assets/img/zaha-logo.svg" alt="زها للحلول التكنولوجية" width="56" height="56"></a>
+  <nav class="nav" id="nav" aria-label="القائمة">
+    <a href="#top" data-spy>الرئيسية</a>
+    <div class="has-sub" data-spy="#solutions"><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub">الحلول</button>
+      <div class="sub" id="sub"><a href="#s0">نظام فواتير المرافق</a><a href="#s1">نظام إدارة النقابات</a><a href="#s2">نظم الإدارة الطبية</a><a href="#s3">تهجير البيانات</a><a href="#s4">ڤيروم كود</a></div></div>
+    <a href="#numbers" data-spy="#numbers">أرقامنا</a><a href="#about" data-spy="#about">عن الشركة</a><a href="#clients" data-spy="#clients">عملاؤنا</a>
+    <a class="lang" lang="en" href="../index.html">English</a>
+  </nav>
+  <div class="duo"><a class="lang" lang="en" href="../index.html">English</a><a class="btn dark" href="#contact">اتصل بنا</a></div>
   <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="القائمة"></button>
+  <i class="glow" aria-hidden="true"></i>
 </header>
 <main id="top">
 <div class="story">
@@ -73,6 +79,6 @@
 <script src="../assets/js/lenis.min.js"></script>
 <script src="../assets/js/qr.js"></script>
 <script src="../assets/js/particles.js"></script>
-<script src="../assets/js/main.js"></script>
+<script src="../assets/js/main.js?v=3"></script>
 </body>
 </html>
