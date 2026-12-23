@@ -34,7 +34,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .btn.dark{--bg:var(--navy);--fg:#fff;--dot:var(--amber);--fg2:var(--navy)}
 
 /* Header */
-.header{position:fixed;inset:1rem var(--x) auto;z-index:60;display:flex;align-items:center;gap:1.5rem;background:var(--navy);border-radius:99rem;padding:.4rem .55rem .4rem 1rem;max-width:84rem;margin-inline:auto;color:#fff;font-size:.97rem;box-shadow:0 0 0 1px rgba(255,255,255,.13),0 16px 40px -20px rgba(8,11,38,.3);transition:transform .7s var(--ease)}
+.header{position:fixed;inset:1rem var(--x) auto;z-index:60;display:flex;align-items:center;gap:1.5rem;background:var(--navy);border-radius:99rem;padding:.4rem .55rem .4rem 1rem;max-width:calc(108rem - 2*var(--x));margin-inline:auto;color:#fff;font-size:.97rem;box-shadow:0 0 0 1px rgba(255,255,255,.13),0 16px 40px -20px rgba(8,11,38,.3);transition:transform .7s var(--ease)}
 [dir=rtl] .header{padding:.4rem 1rem .4rem .55rem}
 .header,.header:focus-within{transform:translateY(0)}.header.up:not(:focus-within){transform:translateY(-220%)}
 .logo img{width:3.4rem;height:3.4rem}
