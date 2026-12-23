@@ -62,7 +62,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
     q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;q.yz=mat2(cos(u),-sin(u),sin(u),cos(u))*q.yz;
     float d=3.4/(3.4-q.z);vec2 xy=q.xy*scale*d;
     gl_Position=vec4(xy.x/asp+off.x,xy.y+off.y,0.,1.);
-    gl_PointSize=dpr*(1.5+s.y*s.y*2.6)*d;
+    gl_PointSize=dpr*(1.05+s.y*s.y*1.7)*d;
     c=s.z<.62?vec3(.98,.6,.13):(s.z<.84?vec3(.95,.32,.04):vec3(1.,.78,.5));
     al=(.34+.4*s.x)*clamp(d*d*.95,.3,1.2)*min(1.,intro*1.6);
   }`;
@@ -83,7 +83,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
   let target = 0, pos = 0, mx = 0, my = 0, tx = 0, ty = 0, on = true, t0 = performance.now();
   if (!still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   // where the cloud sits at each stop: hero to the end side, then alternating
-  const place = i => W < 821 ? [0, i ? .36 : .4, asp * (i === 4 ? .6 : i ? .72 : .78)] : [[.46, -.45, .42, -.45, .41, -.45][i] * (rtl ? -1 : 1), i ? 0 : .02, Math.min(i ? .66 : .72, asp * .4) * (i === 4 ? .88 : 1)];
+  const place = i => W < 821 ? [0, i ? .32 : .34, asp * (i === 4 ? .46 : .54)] : [[.44, -.42, .42, -.42, .42, -.42][i] * (rtl ? -1 : 1), i ? 0 : .06, Math.min(i ? .46 : .5, asp * .28) * (i === 4 ? .9 : 1)];
   const frame = now => {
     if (on) {
       const t = (now - t0) / 1000; pos += (target - pos) * (still ? 1 : .085); mx += (tx - mx) * .05; my += (ty - my) * .05;
