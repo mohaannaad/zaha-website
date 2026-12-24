@@ -133,6 +133,43 @@
     });
   });
 
+  /* Clients orbit the mark: two tilted rings turning together, nearer discs are larger and in front */
+  $$('.orbit').forEach(box => {
+    const list = $$('li', box), who = $('.who', box.closest('section')), rings = $$('ellipse', box);
+    const split = [5, 0, 10], speed = .11, tilt = -.2 * (rtl ? -1 : 1); let W, H, D, R;
+    const items = []; split.forEach((n, r) => { for (let k = 0; k < n; k++) items.push({ r, a: k / n * Math.PI * 2 + (r ? 0 : Math.PI / 10), // offset keeps the rings from lining up
+       s: 1, el: null }); });
+    items.sort((p, q) => (p.a * 7 + p.r) % 5 - (q.a * 7 + q.r) % 5).forEach((it, i) => { it.el = list[i]; });
+    box.classList.add('live');
+    const size = () => {
+      W = box.clientWidth; H = box.clientHeight; D = list[0].offsetWidth; const x = W / 2 - D * .62, y = H / 2 - D * .8;
+      R = [.56, .78, 1].map(k => [x * k, y * k * (k < 1 ? .94 : 1)]);
+      rings.forEach((e, i) => { e.setAttribute('cx', W / 2); e.setAttribute('cy', H / 2); e.setAttribute('rx', R[i][0]); e.setAttribute('ry', R[i][1]); e.setAttribute('transform', `rotate(${tilt * R[i][1] / R[i][0] * 57.3} ${W / 2} ${H / 2})`); });
+    };
+    let now = 0, held = false, pace = 1, shown = false, timer;
+    const show = i => {
+      now = i; list.forEach((l, k) => l.classList.toggle('on', k === i)); who.classList.add('swap');
+      clearTimeout(timer); timer = setTimeout(() => { who.textContent = $('.nm', list[i]).textContent; who.classList.remove('swap'); }, 230);
+    };
+    const draw = dt => {
+      pace += ((held ? .08 : 1) - pace) * .06;
+      items.forEach(it => {
+        it.a += dt * speed * pace * (rtl ? -1 : 1);
+        const [rx, ry] = R[it.r], t = tilt * ry / rx, x = Math.cos(it.a) * rx, y = Math.sin(it.a) * ry, z = (Math.sin(it.a) + 1) / 2, on = it.el === list[now];
+        it.s += ((on ? 1.32 : .62 + z * .46) - it.s) * (dt ? .09 : 1);
+        it.el.style.transform = `translate(${W / 2 + x * Math.cos(t) - y * Math.sin(t) - D / 2}px,${H / 2 + x * Math.sin(t) + y * Math.cos(t) - D / 2}px) scale(${it.s})`;
+        it.el.style.zIndex = on ? 120 : Math.round(z * 100); it.el.style.filter = on ? 'none' : `brightness(${.6 + z * .4})`;
+      });
+    };
+    size(); show(0); draw(0); addEventListener('resize', () => { size(); draw(0); });
+    if (still) { list.forEach((l, i) => l.addEventListener('pointerenter', () => { show(i); draw(0); })); return; }
+    list.forEach((l, i) => { l.addEventListener('pointerenter', () => { held = true; show(i); }); l.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') held = false; }); });
+    box.addEventListener('pointerleave', () => { held = false; });
+    let clock = 0;
+    gsap.ticker.add((t, ms) => { if (!shown) return; const dt = Math.min(ms, 50) / 1000; draw(dt); if (!held && (clock += dt) > 2.6) { clock = 0; show((now + 1) % list.length); } });
+    new IntersectionObserver(([e]) => { shown = e.isIntersecting; }).observe(box);
+  });
+
   /* Magnetic buttons */
   if (!still && matchMedia('(hover:hover)').matches) $$('[data-magnet]').forEach(b => {
     const x = gsap.quickTo(b, 'x', { duration: .6, ease: 'power3' }), y = gsap.quickTo(b, 'y', { duration: .6, ease: 'power3' });
@@ -140,5 +177,5 @@
     b.addEventListener('pointerleave', () => { x(0); y(0); });
   });
 
-  $$('.client img,.wall img').forEach(i => { const bad = () => i.remove(); i.complete && !i.naturalWidth ? bad() : i.addEventListener('error', bad); });
+  $$('.client img,.orbit li img').forEach(i => { const bad = () => i.remove(); i.complete && !i.naturalWidth ? bad() : i.addEventListener('error', bad); });
 })();

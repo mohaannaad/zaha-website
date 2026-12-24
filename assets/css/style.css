@@ -168,17 +168,23 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 @keyframes blink{0%{fill:#dde0ec}60%{fill:var(--navy)}100%{fill:var(--orange)}}
 .serv h3{font-size:clamp(1.2rem,1.55vw,1.5rem)}.serv p{margin-top:.45rem;color:var(--soft);max-width:26em}
 
-/* Clients: one logo wall */
-.clients{color:#fff;background:var(--navy);position:relative;padding-block:clamp(4rem,6.5vw,6.5rem)}
-.line-head{margin-bottom:clamp(1.8rem,3vw,3rem)}
-.wall{display:grid;grid-template-columns:repeat(8,1fr);background:#fff;color:var(--navy);border-radius:1.6rem;overflow:hidden}
-.wall li{position:relative;overflow:hidden;height:clamp(7.2rem,9.4vw,9.2rem);display:grid;place-items:center;box-shadow:.5px .5px 0 .5px #e4e7f0;transition:background .4s}
-.wall img{max-width:72%;height:clamp(3.8rem,5.2vw,5.2rem);object-fit:contain;mix-blend-mode:multiply;transition:transform .6s var(--ease)}
-.wall .nm{position:absolute;inset:auto .5rem .6rem;text-align:center;font-size:.76rem;line-height:1.3;font-weight:500;opacity:0;transform:translateY(.6rem);transition:opacity .3s,transform .5s var(--ease)}
-.wall li:hover{background:#fdf1e6}.wall li:hover img{transform:translateY(-.95rem) scale(.8)}.wall li:hover .nm{opacity:1;transform:none}
-.wall li:not(:has(img)) .nm{position:static;opacity:1;transform:none;padding:.5rem}
-.wall .all{background:var(--orange)}.wall .all:hover{background:var(--navy);color:#fff}
-.wall .all a{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:.8rem;font-weight:500;line-height:1.35}
+/* Clients orbit the ZAHA mark. main.js places the discs; without it they wrap as a simple list */
+.clients{color:#fff;background:radial-gradient(46vw 34vw at 72% 55%,#1b2460,transparent 72%),var(--navy);position:relative;overflow:clip;padding-block:clamp(3rem,4.5vw,4.5rem)}
+[dir=rtl] .clients{background:radial-gradient(46vw 34vw at 28% 55%,#1b2460,transparent 72%),var(--navy)}
+.clients-in{display:grid;grid-template-columns:.62fr 1.38fr;gap:2rem clamp(1.5rem,3vw,3rem);align-items:center}
+.who{margin-block:1.5rem 2rem;min-height:3em;font-size:clamp(1.05rem,1.35vw,1.3rem);line-height:1.5;color:var(--orange);max-width:17em;transition:opacity .25s,transform .45s var(--ease)}
+.who.swap{opacity:0;transform:translateY(.6rem)}
+.orbit{position:relative;height:clamp(23rem,37vw,35rem)}
+.orbit ul{display:flex;flex-wrap:wrap;gap:.7rem}
+.paths{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.paths ellipse{fill:none;stroke:rgba(255,255,255,.17);stroke-width:1.2}.paths ellipse:nth-child(2){stroke:rgba(245,143,41,.5);stroke-dasharray:2 9;stroke-linecap:round;stroke-width:2}
+.sun{position:absolute;left:50%;top:50%;width:clamp(6rem,10.5vw,10rem);aspect-ratio:1;margin:0;transform:translate(-50%,-50%);z-index:50;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 .8rem rgba(245,143,41,.16),0 0 90px 12px rgba(245,143,41,.5)}
+.sun img{width:78%;height:auto}
+.orbit li{width:clamp(3.6rem,6.2vw,6rem);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(4,6,26,.7);cursor:pointer;transition:box-shadow .4s}
+.orbit.live li{position:absolute;left:0;top:0;will-change:transform}
+.orbit li.on{box-shadow:0 0 0 4px var(--orange),0 18px 40px -10px rgba(4,6,26,.8)}
+.orbit li img{width:70%;height:70%;object-fit:contain;mix-blend-mode:multiply;user-select:none}
+.orbit .nm{display:none}.orbit li:not(:has(img)) .nm{display:block;font-size:.56rem;line-height:1.25;text-align:center;padding:.35rem;font-weight:500}
 .client{height:10rem;border-radius:1.6rem;background:#fff;color:var(--navy);padding:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;font-size:.95rem;line-height:1.4;font-weight:500}
 .client img{height:4.8rem;max-width:100%;object-fit:contain}
 
@@ -308,7 +314,6 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .ln-mask{padding:.12em .06em .26em;margin:-.12em -.06em -.26em}
 
 @media(max-width:1000px){
-  .wall{grid-template-columns:repeat(4,1fr)}
   .header{width:auto;max-width:none}
   .burger{display:block}.duo,.glow{display:none}
   .nav{position:fixed;inset:-1.1rem calc(var(--x)*-1) auto;height:100dvh;background:#fff;flex-direction:column;align-items:stretch;justify-content:center;gap:.2rem;padding:6.5rem var(--x) 2rem;z-index:-2;overflow:auto;clip-path:circle(0 at calc(100% - 3rem) 3.4rem);visibility:hidden;transition:clip-path .8s var(--ease),visibility 0s .8s}
@@ -333,7 +338,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
   .ask .btn:not(.pale){--bg:var(--orange);--fg:var(--navy);--dot:var(--navy);--fg2:#fff}
   .head,.reg{grid-template-columns:1fr}.story-row,.serv{grid-template-columns:minmax(0,1fr)}
   .dm{margin-bottom:1.1rem;width:3rem;height:3rem}.world path{stroke-width:4.5}.comet{r:9px}
-  .wall li{height:5.8rem}.wall img{height:3.3rem;max-width:78%}.wall .nm{display:none}.wall li:not(:has(img)) .nm{display:block;font-size:.66rem}.wall .all a{font-size:.82rem}
+  .clients-in{grid-template-columns:minmax(0,1fr)}.who{margin-block:.8rem 1.2rem}.orbit{height:23rem}
   .strip{flex-direction:column;height:auto}
   .strip button+button{border-inline-start:0;border-top:1px solid rgba(255,255,255,.11)}
   .strip button{flex:none;height:3.7rem;transition:height .7s var(--ease),color .4s}.strip button[aria-pressed=true]{height:9.5rem}
