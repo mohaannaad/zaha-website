@@ -5,7 +5,7 @@
 @font-face{font-family:Alexandria;font-weight:100 900;src:url(../fonts/alexandria-arabic-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:Alexandria;font-weight:100 900;src:url(../fonts/alexandria-latin-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 :root{
-  --paper:#f1f3f7;--navy:#0d1239;--deep:#080b26;--lift:#1a2158;--orange:#e97016;--tint:#f8d8c1;--mist:#eef0f7;--ink:#0d1239;--soft:#575c82;--haze:#b4b9d9;
+  --paper:#f1f3f7;--navy:#0d1239;--deep:#080b26;--lift:#1a2158;--orange:#f58f29;--tint:#fbdfc4;--mist:#eef0f7;--ink:#0d1239;--soft:#575c82;--haze:#b4b9d9;
   --font:Onest,system-ui,sans-serif;--title:Philosopher,Georgia,serif;--track:-.012em;--lh:1.1;
   --x:clamp(1.25rem,4vw,4rem);--r:clamp(1.5rem,2.6vw,2.6rem);--ease:cubic-bezier(.16,1,.3,1);
   --coal:#191919;
@@ -44,7 +44,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .nav{display:flex;align-items:stretch;height:100%;gap:.35rem}
 .nav>a,.sub-btn{display:flex;align-items:center;gap:.5rem;padding:0 .8rem;background:none;border:0;cursor:pointer;color:#4b5075;font-weight:450;transition:color .3s}
 .nav>a:hover,.sub-btn:hover{color:var(--navy)}.nav>.now,.nav>.has-sub.now>.sub-btn{color:var(--navy);font-weight:550}
-.glow{position:absolute;left:0;bottom:0;width:1px;height:1.5rem;transform-origin:0 100%;pointer-events:none;opacity:0;transition:transform .7s var(--ease),opacity .4s;background:radial-gradient(50% 100% at 50% 100%,rgba(233,112,22,.6),transparent)}
+.glow{position:absolute;left:0;bottom:0;width:1px;height:1.5rem;transform-origin:0 100%;pointer-events:none;opacity:0;transition:transform .7s var(--ease),opacity .4s;background:radial-gradient(50% 100% at 50% 100%,rgba(245,143,41,.6),transparent)}
 .glow::after{content:"";position:absolute;inset:auto 12% 0;height:3px;border-radius:3px 3px 0 0;background:var(--orange)}
 .has-sub{position:relative;display:flex}
 .sub-btn::after{content:"";width:.42rem;height:.42rem;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-.12rem) rotate(45deg);transition:transform .4s var(--ease)}
@@ -109,7 +109,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .strip button:focus-visible{outline-offset:-5px;border-radius:1.5rem}
 /* corner light, then a fine dot matrix that echoes the particles */
 .strip button::before,.strip .dotfield{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .7s}
-.strip button::before{background:radial-gradient(85% 150% at 100% 100%,var(--orange) 0,rgba(233,112,22,.62) 34%,rgba(233,112,22,.16) 66%,transparent 84%)}
+.strip button::before{background:radial-gradient(85% 150% at 100% 100%,var(--orange) 0,rgba(245,143,41,.82) 30%,rgba(245,143,41,.2) 64%,transparent 82%)}
 .strip .dotfield{background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/13px 13px;-webkit-mask:radial-gradient(62% 120% at 100% 100%,#000,transparent);mask:radial-gradient(62% 120% at 100% 100%,#000,transparent);animation:sift 9s linear infinite}
 [dir=rtl] .strip button::before,[dir=rtl] .strip .dotfield{transform:scaleX(-1)}
 @keyframes sift{to{background-position:13px -26px}}
@@ -270,7 +270,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .form label{display:block;font-weight:500;margin-bottom:.35rem}
 .form :is(input,select,textarea){width:100%;min-height:3.2rem;font:inherit;color:inherit;background:var(--paper);border:1.5px solid #868ba9;border-radius:.95rem;padding:.7rem 1rem;transition:border-color .2s,box-shadow .2s}
 .form textarea{min-height:8.5rem;resize:vertical}
-.form :is(input,select,textarea):focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(233,112,22,.55)}
+.form :is(input,select,textarea):focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(245,143,41,.55)}
 .form [aria-invalid=true]{border-color:#a3200d}.form .err{display:block;min-height:1.7em;color:#a3200d;font-size:.92rem}
 .form-status:empty{display:none}.form-status{margin-top:.8rem;font-weight:500}
 .reach dl{margin:1.8rem 0 0}.reach dt{color:var(--soft);margin-top:1.3rem}.reach dd{margin:0;font-size:1.12rem}.reach dd a:hover{color:#b9500a}

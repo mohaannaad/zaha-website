@@ -91,7 +91,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
     float d=3.4/(3.4-q.z);vec2 xy=q.xy*scale*d;
     gl_Position=vec4(xy.x/asp+off.x,xy.y+off.y,0.,1.);
     gl_PointSize=dpr*(1.05+s.y*s.y*1.7)*d;
-    c=s.z<.62?vec3(.914,.44,.086):(s.z<.84?vec3(.8,.32,.03):vec3(.96,.64,.4));
+    c=s.z<.62?vec3(.961,.561,.161):(s.z<.84?vec3(.94,.45,.09):vec3(.99,.73,.47));
     al=(.34+.4*s.x)*clamp(d*d*.95,.3,1.2)*min(1.,intro*1.6);
   }`;
   const FS = `precision mediump float;varying vec3 c;varying float al;void main(){float d=length(gl_PointCoord-.5),a=min(1.,al*1.75)*smoothstep(.5,.28,d);gl_FragColor=vec4(c*a,a);}`;
