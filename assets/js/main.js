@@ -22,22 +22,15 @@
     if (e.key !== 'Escape') return;
     if (sub.classList.contains('open')) { setSub(false); subBtn.focus(); } else if (nav.classList.contains('open')) { menu(false); burger.focus(); }
   });
-  /* The light under the bar slides to the section being read */
-  const items = $$('[data-spy]'), here = $('[data-here]'); let current;
+  /* The light under the bar marks the current page */
+  const here = $('[data-here]');
   const light = () => {
-    if (!current) { glow.style.opacity = 0; return; }
-    const r = current.getBoundingClientRect(), h = header.getBoundingClientRect();
+    if (!here) { glow.style.opacity = 0; return; }
+    const r = here.getBoundingClientRect(), h = header.getBoundingClientRect();
     glow.style.opacity = 1; glow.style.width = r.width + 'px'; glow.style.transform = `translateX(${r.left - h.left}px)`;
   };
-  const spy = () => {
-    header.classList.toggle('scrolled', scrollY > 30);
-    if (here || !items.length) { if (!here) return; if (!current) { current = here; light(); } return; }
-    const mid = innerHeight * .45; let next = items[0];
-    items.forEach(i => { const s = i.dataset.spy && $(i.dataset.spy); if (s && s.getBoundingClientRect().top <= mid) next = i; });
-    if ($('#contact').getBoundingClientRect().top <= mid) next = null;
-    if (next !== current) { current = next; items.forEach(i => i.classList.toggle('now', i === current)); light(); }
-  };
-  addEventListener('scroll', spy, { passive: true }); addEventListener('resize', light); spy(); document.fonts.ready.then(light);
+  const top = () => header.classList.toggle('scrolled', scrollY > 30);
+  addEventListener('scroll', top, { passive: true }); addEventListener('resize', light); top(); light(); document.fonts.ready.then(light);
 
   /* Particle story follows the scroll */
   $$('canvas[data-shape]').forEach(c => ZahaCloud(c, { rtl, still, solo: c.dataset.shape }));
@@ -146,19 +139,17 @@
       c.style.transform = `translate(-50%,-50%) translateX(${(x * dir).toFixed(2)}px)`; c.style.visibility = Math.abs(d) > n / 2 - .6 ? 'hidden' : 'visible';
     });
     const size = () => { const s = getComputedStyle(cards[0]), w = parseFloat(s.width) / (1 + parseFloat(s.getPropertyValue('--k') || 0) * .85); step = w + parseFloat(getComputedStyle($('ul', deck)).columnGap || 12); grow = w * .85; draw(); };
-    const go = to => { goal = to; tween && tween.kill(); if (still) { at.p = to; draw(); } else tween = gsap.to(at, { p: to, duration: .7, ease: 'power3.inOut', onUpdate: draw }); };
+    const go = to => { goal = to; tween && tween.kill(); if (still) { at.p = to; draw(); } else tween = gsap.to(at, { p: to, duration: .85, ease: 'power3.inOut', onUpdate: draw }); };
     cards[0].style.setProperty('--k', 0); size(); addEventListener('resize', size);
-    let clock; const run = () => { clearInterval(clock); if (seen && !busy && !still) clock = setInterval(() => go(goal + 1), 1800); };
+    let clock; const run = () => { clearInterval(clock); if (seen && !busy && !still) clock = setInterval(() => go(goal + 1), 2200); };
     $('.next', section).addEventListener('click', () => { go(goal + 1); run(); }); $('.prev', section).addEventListener('click', () => { go(goal - 1); run(); });
-    deck.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { busy = true; run(); } });
-    deck.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { busy = false; run(); } });
     let drag = null;
     deck.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: at.p, moved: 0, id: e.pointerId, card: e.target.closest('li') }; busy = true; run(); });
     deck.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { if (!deck.hasPointerCapture(drag.id)) deck.setPointerCapture(drag.id); tween && tween.kill(); at.p = drag.p - dx * dir / step; draw(); } });
     const drop = e => {
       if (!drag) return; const { moved, card, p } = drag; drag = null;
       if (moved > 6) go(Math.round(at.p + (at.p - p) * .25)); else if (card && e.type === 'pointerup') { let d = ((cards.indexOf(card) - goal) % n + n) % n; if (d > n / 2) d -= n; go(goal + d); }
-      busy = e.pointerType === 'mouse' && deck.matches(':hover'); run();
+      busy = false; run();
     };
     deck.addEventListener('pointerup', drop); deck.addEventListener('pointercancel', drop);
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .3 }).observe(deck);
