@@ -64,8 +64,6 @@
     /* Numbers count up once */
     $$('[data-count]').forEach(el => { const end = +el.dataset.count, o = { v: 0 }; gsap.to(o, { v: end, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate: () => el.textContent = Math.round(o.v) }); });
 
-    /* First regulator card recedes as the second lands on it */
-    if (wide && $('.reg.a')) gsap.to('.reg.a', { scale: .93, ease: 'none', scrollTrigger: { trigger: '.reg.b', start: 'top bottom', end: 'top 100px', scrub: true } });
 
     /* Statement brightens with the scroll */
     if ($('.say')) {
@@ -79,11 +77,11 @@
     ScrollTrigger.refresh();
   });
 
-  /* Process lists advance while visible */
-  $$('.ui').forEach(ui => {
-    const rows = $$('.row', ui); let i = still ? rows.length - 1 : 0, t;
-    const draw = () => rows.forEach((r, k) => { r.classList.toggle('done', k < i); r.classList.toggle('now', k === i); }); draw();
-    if (!still) new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(() => { i = (i + 1) % rows.length; draw(); }, 1700); }, { threshold: .4 }).observe(ui);
+  /* Process tracks: the line fills step by step while visible */
+  $$('.track').forEach((track, q) => {
+    const steps = $$('li', track), n = steps.length; let i = still ? n - 1 : 0, t;
+    const draw = () => { track.style.setProperty('--p', i / (n - 1)); steps.forEach((r, k) => { r.classList.toggle('done', k < i); r.classList.toggle('now', k === i); }); }; draw();
+    if (!still) new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(() => { i = (i + 1) % n; draw(); }, 1900 + q * 250); }, { threshold: .4 }).observe(track);
   });
 
   /* Step visuals: advance while on screen, stop for good once someone picks a step */
