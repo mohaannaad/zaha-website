@@ -18,9 +18,18 @@
   subBtn.addEventListener('click', () => setSub(!sub.classList.contains('open')));
   $$('.nav a').forEach(a => a.addEventListener('click', () => menu(false)));
   document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) setSub(false); });
-  /* Language switch: slide first, then open the other language */
-  $$('.lang a').forEach(a => a.addEventListener('click', e => { if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); a.parentNode.dataset.on = a.lang; setTimeout(() => { location.href = a.href; }, 260); }));
-  addEventListener('pageshow', () => $$('.lang').forEach(b => { b.dataset.on = document.documentElement.lang; }));
+  /* Light / dark: remembered on this device */
+  const root = document.documentElement, mode = $('.mode'), tint = $('meta[name=theme-color]');
+  const label = () => { const d = root.dataset.theme === 'dark', t = d ? mode.dataset.light : mode.dataset.dark; mode.title = t; mode.setAttribute('aria-label', t); if (tint) tint.content = d ? '#080b22' : '#f1f3f7'; };
+  mode.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark', set = () => { root.dataset.theme = next; label(); }, r = mode.getBoundingClientRect();
+    try { localStorage.setItem('zaha-theme', next); } catch (e) {}
+    if (still || !document.startViewTransition) return set();
+    root.style.setProperty('--tx', r.left + r.width / 2 + 'px'); root.style.setProperty('--ty', r.top + r.height / 2 + 'px');
+    root.classList.add('theming'); document.startViewTransition(set).finished.finally(() => root.classList.remove('theming'));
+  });
+  if (!root.dataset.theme) root.dataset.theme = 'light';
+  label();
   addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (sub.classList.contains('open')) { setSub(false); subBtn.focus(); } else if (nav.classList.contains('open')) { menu(false); burger.focus(); }
