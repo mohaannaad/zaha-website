@@ -58,15 +58,14 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .duo{justify-self:end;display:flex;align-items:center;gap:.6rem}
 .duo .btn{min-height:2.75rem;padding:.4rem 1.2rem;gap:.65rem}.scrolled .duo .btn{min-height:2.5rem}
 /* Header tools: one icon for the other language, one for light / dark */
-.duo{gap:.15rem}.duo .btn{margin-inline-start:.5rem}
-.tool{display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border:0;padding:0;border-radius:50%;background:none;color:var(--nav);cursor:pointer;transition:background .3s,color .3s}
-.tool:hover{background:var(--mist);color:var(--text)}
-.lang span{display:block;font:600 .86rem/1 Onest,sans-serif;transition:transform .5s var(--ease)}.lang[lang=ar] span{font:700 1.15rem/1 Alexandria,sans-serif;translate:0 -.16rem}
+.duo{gap:.45rem}.duo .btn{margin-inline-start:.5rem}
+.tool{display:grid;place-items:center;flex:none;width:2.4rem;height:2.4rem;border:0;padding:0;border-radius:50%;background:color-mix(in srgb,var(--text) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 13%,transparent);color:var(--text);cursor:pointer;transition:background .3s,box-shadow .3s}
+.tool:hover{background:color-mix(in srgb,var(--orange) 14%,transparent);box-shadow:inset 0 0 0 1px var(--orange)}
+.lang span{display:block;font:500 .78rem/1 Onest,sans-serif;transition:transform .5s var(--ease)}.lang[lang=ar] span{font:400 1rem/1 Alexandria,sans-serif;translate:0 -.14rem}
 .lang:hover span{transform:scale(1.12)}
-.mode svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .moon,.sun{transform-origin:50% 50%;transition:transform .6s var(--ease),opacity .3s}.sun{opacity:0;transform:rotate(-90deg) scale(.4)}
 [data-theme=dark] .sun{opacity:1;transform:none}[data-theme=dark] .moon{opacity:0;transform:rotate(90deg) scale(.4)}
-.mode:hover svg{color:var(--orange)}
 .burger{display:none;justify-self:end;width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:var(--navy);position:relative;cursor:pointer}
 .burger::before,.burger::after{content:"";position:absolute;left:.92rem;right:.92rem;height:2px;background:#fff;top:50%;transition:transform .5s var(--ease)}
 .burger::before{transform:translateY(-4px)}.burger::after{transform:translateY(3px)}
