@@ -98,12 +98,12 @@
 
   /* Step visuals: advance while on screen, stop for good once someone picks a step */
   $$('[data-cycle]').forEach(box => {
-    const btns = $$('button[aria-pressed]', box), seal = $('.seal', box), rows = $$('.id dl div', box), panes = $$('.pane', box);
+    const btns = $$('button[aria-pressed]', box), seal = $('.seal', box), rows = $$('.id dl div', box);
     let i = 0, timer, stopped = still;
     const go = n => {
       i = n; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === n));
       if (seal) { seal.dataset.step = n; $('output', seal).textContent = btns[n].dataset.note; }
-      rows.forEach((r, k) => r.classList.toggle('on', k <= n)); panes.forEach((p, k) => p.classList.toggle('on', k === n));
+      rows.forEach((r, k) => r.classList.toggle('on', k <= n));
     };
     const halt = () => { clearInterval(timer); box.classList.remove('auto'); };
     btns.forEach((b, k) => b.addEventListener('click', () => { stopped = true; halt(); go(k); }));
