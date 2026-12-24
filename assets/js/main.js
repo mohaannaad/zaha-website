@@ -116,6 +116,7 @@
       const msg = f.validity.valueMissing ? form.dataset.required : f.validity.typeMismatch ? form.dataset.email : '';
       document.getElementById(f.id + '-err').textContent = msg; f.setAttribute('aria-invalid', !!msg); return !msg;
     };
+    $$('.date input', form).forEach(d => { const mark = () => d.parentNode.classList.toggle('has', !!d.value); d.addEventListener('input', mark); mark(); });
     fields.forEach(f => f.addEventListener('blur', () => f.value && check(f)));
     form.addEventListener('submit', e => {
       e.preventDefault(); const bad = fields.filter(f => !check(f));
