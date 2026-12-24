@@ -61,7 +61,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .duo{gap:.45rem}.duo .btn{margin-inline-start:.5rem}
 .tool{display:grid;place-items:center;flex:none;width:2.4rem;height:2.4rem;border:0;padding:0;border-radius:50%;background:color-mix(in srgb,var(--text) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 13%,transparent);color:var(--text);cursor:pointer;transition:background .3s,box-shadow .3s}
 .tool:hover{background:color-mix(in srgb,var(--orange) 14%,transparent);box-shadow:inset 0 0 0 1px var(--orange)}
-.lang span{display:block;font:500 .78rem/1 Onest,sans-serif;transition:transform .5s var(--ease)}.lang svg{height:1.2rem;width:auto;fill:currentColor}
+.lang span{display:block;font:500 .78rem/1 Onest,sans-serif;transition:transform .5s var(--ease)}.lang svg{height:.92rem;width:auto;fill:currentColor}
 .lang:hover span{transform:scale(1.12)}
 .mode svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .moon,.sun{transform-origin:50% 50%;transition:transform .6s var(--ease),opacity .3s}.sun{opacity:0;transform:rotate(-90deg) scale(.4)}
