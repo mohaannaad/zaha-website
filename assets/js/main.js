@@ -78,9 +78,9 @@
     if ($('.say')) {
     const say = SplitText.create('.say', { type: 'words' });
     gsap.from(say.words, { opacity: .16, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.say', start: 'top 80%', end: 'bottom 45%', scrub: true } });
-    const live = $('.route .live'), len = live.getTotalLength();
-    gsap.fromTo(live, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.route', start: 'top 85%', end: 'bottom 55%', scrub: true } });
     }
+    const live = $('.world .live');
+    if (live) { const len = live.getTotalLength(); gsap.fromTo(live, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.4, ease: 'power2.inOut', scrollTrigger: { trigger: '.world', start: 'top 75%', once: true } }); }
     /* Lists arrive in sequence */
     $$('[data-list]').forEach(l => gsap.from(l.children, { opacity: 0, y: 34, duration: 1, ease: 'expo.out', stagger: .06, clearProps: 'transform,opacity', scrollTrigger: { trigger: l, start: 'top 86%', once: true } }));
     ScrollTrigger.refresh();
@@ -140,6 +140,5 @@
     b.addEventListener('pointerleave', () => { x(0); y(0); });
   });
 
-  const stop = $('.stopbtn'); if (stop) stop.addEventListener('click', () => { const s = $('.clients').classList.toggle('stop'); stop.textContent = s ? stop.dataset.play : stop.dataset.pause; });
-  $$('.client img').forEach(i => { const bad = () => i.remove(); i.complete && !i.naturalWidth ? bad() : i.addEventListener('error', bad); });
+  $$('.client img,.wall img').forEach(i => { const bad = () => i.remove(); i.complete && !i.naturalWidth ? bad() : i.addEventListener('error', bad); });
 })();
