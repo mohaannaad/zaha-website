@@ -61,8 +61,10 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .duo{gap:.45rem}.duo .btn{margin-inline-start:.5rem}
 .tool{display:grid;place-items:center;flex:none;width:2.4rem;height:2.4rem;border:0;padding:0;border-radius:50%;background:color-mix(in srgb,var(--text) 4%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 13%,transparent);color:var(--text);cursor:pointer;transition:background .3s,box-shadow .3s}
 .tool:hover{background:color-mix(in srgb,var(--orange) 14%,transparent);box-shadow:inset 0 0 0 1px var(--orange)}
-.lang img{display:block;width:1.5rem;height:1.5rem;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent);transition:transform .5s var(--ease)}
-.lang:hover img{transform:scale(1.1)}
+/* Language: its own round button at the page's far edge, level with the bar; in the lower corner on small screens */
+.lang{position:fixed;z-index:58;top:1.75rem;inset-inline-end:1.5rem;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 0 1px var(--edge),0 6px 18px -8px rgba(8,11,38,.25);transition:box-shadow .3s,top .4s var(--ease);view-transition-name:lang}.header.scrolled~.lang{top:1.16rem}
+.lang img{display:block;width:1.9rem;height:1.9rem;border-radius:50%;object-fit:cover;transition:transform .5s var(--ease)}.lang:hover{box-shadow:0 0 0 1.5px var(--orange)}.lang:hover img{transform:scale(1.08)}
+@media(max-width:1000px){.lang,.header.scrolled~.lang{top:auto;bottom:1.1rem;inset-inline-end:1.1rem}}
 .mode svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .moon,.sun{transform-origin:50% 50%;transition:transform .6s var(--ease),opacity .3s}.sun{opacity:0;transform:rotate(-90deg) scale(.4)}
 [data-theme=dark] .sun{opacity:1;transform:none}[data-theme=dark] .moon{opacity:0;transform:rotate(90deg) scale(.4)}
