@@ -34,7 +34,7 @@ body{timeline-scope:--hero,--band}.dawn{view-timeline:--hero block 0px}.band{vie
 @keyframes over-band{from,to{--nb:rgba(255,255,255,.06);--nf:blur(12px) saturate(1.5);--nl:rgba(255,255,255,.22);--nt:#fff;--np:rgba(255,255,255,.18);--ng:none}}
 }
 .logo{margin-inline-end:auto}.logo img{width:3.5rem;height:3.5rem}
-.links{display:flex;gap:.1rem;margin-inline-end:.8rem}
+.links{position:absolute;left:50%;translate:-50%;display:flex;gap:.1rem;white-space:nowrap}
 .links a{display:flex;align-items:center;gap:.35rem;padding:.5rem .85rem;border-radius:.7rem;font-size:.95rem;font-weight:400;color:var(--nt);transition:color .2s,background .2s}
 .links a:hover{background:var(--np)}.links>a,.drop-nav>a{text-shadow:var(--ng,none)}.links [aria-current]{font-weight:500}.links .panel a{color:var(--ink)}.links .panel a:hover{background:rgba(13,18,57,.06)}.links>[aria-current],.drop-nav>[aria-current],.lang{box-shadow:inset 0 0 0 1px var(--nl)}.links>[aria-current],.drop-nav>[aria-current]{background:var(--np)}.panel [aria-current]{background:rgba(245,143,41,.2)}
 .links svg{width:.75rem;fill:none;stroke:currentColor;stroke-width:1.6;transition:rotate .3s}
