@@ -146,9 +146,9 @@
       c.style.transform = `translate(-50%,-50%) translateX(${(x * dir).toFixed(2)}px)`; c.style.visibility = Math.abs(d) > n / 2 - .6 ? 'hidden' : 'visible';
     });
     const size = () => { const s = getComputedStyle(cards[0]), w = parseFloat(s.width) / (1 + parseFloat(s.getPropertyValue('--k') || 0) * .85); step = w + parseFloat(getComputedStyle($('ul', deck)).columnGap || 12); grow = w * .85; draw(); };
-    const go = to => { goal = to; tween && tween.kill(); if (still) { at.p = to; draw(); } else tween = gsap.to(at, { p: to, duration: 1.15, ease: 'power3.inOut', onUpdate: draw }); };
+    const go = to => { goal = to; tween && tween.kill(); if (still) { at.p = to; draw(); } else tween = gsap.to(at, { p: to, duration: .7, ease: 'power3.inOut', onUpdate: draw }); };
     cards[0].style.setProperty('--k', 0); size(); addEventListener('resize', size);
-    let clock; const run = () => { clearInterval(clock); if (seen && !busy && !still) clock = setInterval(() => go(goal + 1), 2900); };
+    let clock; const run = () => { clearInterval(clock); if (seen && !busy && !still) clock = setInterval(() => go(goal + 1), 1800); };
     $('.next', section).addEventListener('click', () => { go(goal + 1); run(); }); $('.prev', section).addEventListener('click', () => { go(goal - 1); run(); });
     deck.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { busy = true; run(); } });
     deck.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { busy = false; run(); } });
