@@ -18,6 +18,9 @@
   subBtn.addEventListener('click', () => setSub(!sub.classList.contains('open')));
   $$('.nav a').forEach(a => a.addEventListener('click', () => menu(false)));
   document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) setSub(false); });
+  /* Language switch: slide first, then open the other language */
+  $$('.lang a').forEach(a => a.addEventListener('click', e => { if (still || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); a.parentNode.dataset.on = a.lang; setTimeout(() => { location.href = a.href; }, 260); }));
+  addEventListener('pageshow', () => $$('.lang').forEach(b => { b.dataset.on = document.documentElement.lang; }));
   addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (sub.classList.contains('open')) { setSub(false); subBtn.focus(); } else if (nav.classList.contains('open')) { menu(false); burger.focus(); }
