@@ -125,13 +125,12 @@
     });
   });
 
-  /* Clients page: open one sector, move on by itself on wide screens; a pick holds it for longer */
-  $$('.secs').forEach(box => {
-    const secs = $$('.sec', box), flat = matchMedia('(max-width:900px)'); let i = 0, timer, seen = false;
-    const go = n => { i = n; secs.forEach((s, k) => { s.classList.toggle('open', k === n); $('button', s).setAttribute('aria-expanded', k === n); }); };
-    const plan = ms => { clearTimeout(timer); const run = seen && !still && !flat.matches; box.classList.toggle('auto', run && ms === 4200); if (run) timer = setTimeout(() => { go((i + 1) % secs.length); plan(4200); }, ms); };
-    secs.forEach((s, k) => $('button', s).addEventListener('click', () => { go(flat.matches && k === i ? -1 : k); plan(12000); }));
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(4200); }, { threshold: .4 }).observe(box);
+  /* Clients page: the light visits every client in a scattered order (5 and 16 share no factor) */
+  $$('.whos').forEach(box => {
+    const li = $$('li', box); let i = 0, timer;
+    if (still) return;
+    const step = () => { li[i].classList.remove('lit'); i = (i + 5) % li.length; li[i].classList.add('lit'); };
+    new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) { li[i].classList.add('lit'); timer = setInterval(step, 1900); } }, { threshold: .15 }).observe(box);
   });
 
   /* Careers traits: 11 x 7 dots, one behaviour each. fn returns [glow 0..1, shift x, shift y] */
