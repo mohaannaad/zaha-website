@@ -1,15 +1,43 @@
 /* Particle engine: one cloud of points that becomes the ZAHA mark, then each product.
-   No dependencies. window.ZahaCloud(canvas, {rtl}) -> {set(position), ready} */
-window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
+   No dependencies. window.ZahaCloud(canvas, {rtl}) -> {set(position)}. Pass {solo: 'shape'} for a page that shows one shape. */
+window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) return null;
-  const small = innerWidth < 821, N = small ? 14000 : 38000, R = Math.random, TAU = Math.PI * 2;
+  const small = innerWidth < 821, N = solo ? (small ? 12000 : 26000) : small ? 14000 : 38000, R = Math.random, TAU = Math.PI * 2;
   const QR = window.ZAHA_QR, qrOn = [];
   QR.forEach((r, y) => [...r].forEach((c, x) => c === '1' && qrOn.push([x, y])));
   const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
   const petals = [56.6, 26.7, -33.4, -63.3].map(d => d * Math.PI / 180);
 
+  /* Build a shape from lines [x1,y1,x2,y2], rectangles {x,y,w,h} and discs {x,y,r}; k sets how dense each one is */
+  const line = (k, ...pts) => pts.slice(1).map((p, i) => ({ l: [...pts[i], ...p], k }));
+  const draw = parts => {
+    const all = parts.flat(), w = []; let sum = 0;
+    all.forEach(p => { sum += (p.l ? Math.hypot(p.l[2] - p.l[0], p.l[3] - p.l[1]) : p.r ? p.r * p.r * 8 : p.w * p.h * 3) * (p.k || 1); w.push(sum); });
+    return () => {
+      const u = R() * sum, p = all[w.findIndex(x => x >= u)], z = (R() - .5) * .1 + (p.z || 0), j = () => (R() - .5) * .025;
+      if (p.l) { const t = R(); return [p.l[0] + (p.l[2] - p.l[0]) * t + j(), p.l[1] + (p.l[3] - p.l[1]) * t + j(), z]; }
+      if (p.r) { const a = R() * (p.half ? Math.PI : TAU), r = Math.sqrt(R()) * p.r; return [p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, z]; }
+      return [p.x + R() * p.w, p.y + R() * p.h, z];
+    };
+  };
+  const box = (k, x, y, w, h) => line(k, [x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]);
+  const person = (x, y, s, z) => [{ x, y: y + .36 * s, r: .24 * s, z, k: 1.4 }, { x, y: y - .5 * s, r: .46 * s, half: 1, z, k: 1.1 }];
+  const sat = [...Array(7)].map((_, i) => { const a = i / 7 * TAU + .3, d = i % 2 ? .98 : .8; return [Math.cos(a) * d, Math.sin(a) * d, Math.sin(a * 2) * .3]; });
+
   const shapes = {
+    institution: draw([line(2.2, [-1.08, .42], [0, 1], [1.08, .42], [-1.08, .42]), { x: 0, y: .6, r: .11, k: 2 }, { x: -1, y: .27, w: 2, h: .1, k: 1.6 },
+      [-.86, -.43, 0, .43, .86].map(x => ({ x: x - .1, y: -.6, w: .2, h: .82, k: 1.5 })), { x: -1.02, y: -.76, w: 2.04, h: .1, k: 1.7 }, { x: -1.16, y: -.93, w: 2.32, h: .1, k: 1.7 }]),
+    invoice: draw([line(2.4, [-.72, -.86], [-.72, 1], [.72, 1], [.72, -.86], [.48, -1], [.24, -.86], [0, -1], [-.24, -.86], [-.48, -1], [-.72, -.86]), { x: -.7, y: -.84, w: 1.4, h: 1.82, k: .28 },
+      { x: -.5, y: .6, w: .5, h: .16, k: 3 }, [.3, .08, -.14].map((y, i) => [{ x: -.5, y, w: [.58, .42, .5][i], h: .07, k: 3 }, { x: .28, y, w: .22, h: .07, k: 3 }]).flat(), { x: .36, y: -.52, r: .2, z: .16, k: 2 }, { x: -.5, y: -.55, w: .4, h: .1, k: 3 }]),
+    envelope: draw([box(2.4, -1.1, -.72, 2.2, 1.44), line(2.4, [-1.1, .72], [0, -.12], [1.1, .72]), line(1.5, [-1.1, -.72], [-.3, .11]), line(1.5, [1.1, -.72], [.3, .11]), { x: -1.1, y: -.72, w: 2.2, h: 1.44, k: .55 }]),
+    people: draw([person(-.86, .12, .78, -.25), person(.86, .12, .78, -.25), person(0, -.1, 1.15, .2)]),
+    hub: draw([{ x: 0, y: 0, r: .34, k: 1.5 }, sat.map(([x, y, z], i) => [{ x, y, z, r: i % 2 ? .15 : .2, k: 2.2 }, { l: [0, 0, x, y], k: 1.1, z: z / 2 }]).flat()]),
+    globe() { // sphere with its grid
+      const g = R(); let a = R() * TAU, t = Math.acos(1 - 2 * R());
+      if (g < .34) t = (1 + (R() * 7 | 0)) / 8 * Math.PI; else if (g < .72) a = (R() * 12 | 0) / 12 * TAU;
+      return [Math.sin(t) * Math.cos(a) * 1.02, Math.cos(t) * 1.02, Math.sin(t) * Math.sin(a) * 1.02];
+    },
     mark(i) { // four ellipses and a circle, taken from the logo geometry, each tilted in depth
       const k = i % 9, core = k === 8, edge = R() < .36, t = R() * TAU, r = edge ? 1 - R() * .025 : Math.sqrt(R());
       if (core) return [Math.cos(t) * .455 * r, Math.sin(t) * .455 * r, (R() - .5) * .12];
@@ -43,7 +71,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
       const [x, y] = qrOn[i % qrOn.length], s = 1.86 / 21; return [(x - 10 + (R() - .5) * .86) * s, (10 - y + (R() - .5) * .86) * s, (R() - .5) * .07];
     }
   };
-  const order = ['mark', 'drop', 'card', 'care', 'move', 'code'];
+  const order = solo ? [solo, solo] : ['mark', 'drop', 'card', 'care', 'move', 'code'];
   const buf = order.map(n => {
     const a = new Float32Array(N * 3); for (let i = 0; i < N; i++) a.set(shapes[n](i), i * 3);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b;
@@ -84,6 +112,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false } = {}) => {
   if (!still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
   // where the cloud sits at each stop: hero to the end side, then alternating
   const place = i => {
+    if (solo) return [0, 0, asp * ({ move: .6, card: .7, envelope: .72, institution: .7 }[solo] || .76)];
     if (W < 821) return [0, i ? .32 : .34, asp * (i === 4 ? .46 : .54)];
     const x = .47 * Math.min(W * .92, 1376) / W; // keeps the shape next to its text on wide screens
     return [(i % 2 ? -x : x) * (rtl ? -1 : 1), i ? 0 : -.03, Math.min(i ? .48 : .54, asp * .29) * (i === 4 ? .9 : 1)];
