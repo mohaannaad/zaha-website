@@ -91,10 +91,10 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
     float d=3.4/(3.4-q.z);vec2 xy=q.xy*scale*d;
     gl_Position=vec4(xy.x/asp+off.x,xy.y+off.y,0.,1.);
     gl_PointSize=dpr*(1.05+s.y*s.y*1.7)*d;
-    c=s.z<.62?vec3(.98,.6,.13):(s.z<.84?vec3(.95,.32,.04):vec3(1.,.78,.5));
+    c=s.z<.62?vec3(.914,.44,.086):(s.z<.84?vec3(.8,.32,.03):vec3(.96,.64,.4));
     al=(.34+.4*s.x)*clamp(d*d*.95,.3,1.2)*min(1.,intro*1.6);
   }`;
-  const FS = `precision mediump float;varying vec3 c;varying float al;void main(){float d=length(gl_PointCoord-.5),a=min(1.,al*1.75)*smoothstep(.5,.28,d);gl_FragColor=vec4(vec3(c.r,c.g*.92,c.b*.7)*a,a);}`;
+  const FS = `precision mediump float;varying vec3 c;varying float al;void main(){float d=length(gl_PointCoord-.5),a=min(1.,al*1.75)*smoothstep(.5,.28,d);gl_FragColor=vec4(c*a,a);}`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
   const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
   const U = n => gl.getUniformLocation(P, n), u = Object.fromEntries('m t asp scale dpr intro sway off mouse'.split(' ').map(n => [n, U(n)]));
