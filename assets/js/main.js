@@ -158,7 +158,7 @@
         const [rx, ry] = R[it.r], t = tilt * ry / rx, x = Math.cos(it.a) * rx, y = Math.sin(it.a) * ry, z = (Math.sin(it.a) + 1) / 2, on = it.el === list[now];
         it.s += ((on ? 1.32 : .62 + z * .46) - it.s) * (dt ? .09 : 1);
         it.el.style.transform = `translate(${W / 2 + x * Math.cos(t) - y * Math.sin(t) - D / 2}px,${H / 2 + x * Math.sin(t) + y * Math.cos(t) - D / 2}px) scale(${it.s})`;
-        it.el.style.zIndex = on ? 120 : Math.round(z * 100); it.el.style.filter = on ? 'none' : `brightness(${.6 + z * .4})`;
+        it.el.style.zIndex = on ? 120 : Math.round(z * 100); it.el.style.filter = on ? 'none' : `brightness(${.8 + z * .2})`;
       });
     };
     size(); show(0); draw(0); addEventListener('resize', () => { size(); draw(0); });
