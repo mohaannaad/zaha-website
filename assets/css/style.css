@@ -184,7 +184,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .deck.live ul{display:block;overflow:visible}
 .deck.live li{position:absolute;left:50%;top:50%;width:calc(var(--w)*(1 + var(--k)*.85));height:calc(var(--h)*(1 + var(--k)*.24));will-change:transform}
 .deck .mono{position:absolute;inset:0;margin:auto;width:84%;height:62%;object-fit:contain;mix-blend-mode:screen;filter:grayscale(1) contrast(1.25) invert(1) brightness(1.35);opacity:.82}
-.deck .front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem 1.2rem;color:var(--navy);background:#fff;clip-path:circle(calc(var(--k)*72%))}
+.deck .front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem 1.2rem;color:var(--navy);background:#fff;clip-path:inset(calc((1 - var(--k))*100%) 0 0)}
 .deck .front>*{transform:translateY(calc((1 - var(--k))*1.6rem));opacity:calc(var(--k)*2.2 - 1.2)}
 .deck .front img{height:56%;max-width:88%;object-fit:contain;margin-bottom:.5rem}
 .deck .front strong{font:700 clamp(1.02rem,1.25vw,1.22rem)/1.3 var(--title);max-width:15em}
