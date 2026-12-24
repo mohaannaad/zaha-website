@@ -133,6 +133,37 @@
     });
   });
 
+  /* Clients deck: endless, moves one card at a time, can be dragged */
+  $$('.deck').forEach(deck => {
+    const cards = $$('li', deck), n = cards.length, dir = rtl ? -1 : 1, section = deck.closest('section');
+    let step, grow, goal = 0, busy = false, seen = false, tween; const at = { p: 0 };
+    deck.classList.add('live');
+    const draw = () => cards.forEach((c, i) => {
+      let d = ((i - at.p) % n + n) % n; if (d > n / 2) d -= n;
+      const near = Math.max(0, 1 - Math.abs(d)), k = near * near * (3 - 2 * near);
+      c.style.setProperty('--k', k.toFixed(4));
+      const x = d * step + Math.sign(d) * Math.min(1, Math.abs(d)) * grow / 2;
+      c.style.transform = `translate(-50%,-50%) translateX(${(x * dir).toFixed(2)}px)`; c.style.visibility = Math.abs(d) > n / 2 - .6 ? 'hidden' : 'visible';
+    });
+    const size = () => { const s = getComputedStyle(cards[0]), w = parseFloat(s.width) / (1 + parseFloat(s.getPropertyValue('--k') || 0) * .85); step = w + parseFloat(getComputedStyle($('ul', deck)).columnGap || 12); grow = w * .85; draw(); };
+    const go = to => { goal = to; tween && tween.kill(); if (still) { at.p = to; draw(); } else tween = gsap.to(at, { p: to, duration: 1.15, ease: 'power3.inOut', onUpdate: draw }); };
+    cards[0].style.setProperty('--k', 0); size(); addEventListener('resize', size);
+    let clock; const run = () => { clearInterval(clock); if (seen && !busy && !still) clock = setInterval(() => go(goal + 1), 2900); };
+    $('.next', section).addEventListener('click', () => { go(goal + 1); run(); }); $('.prev', section).addEventListener('click', () => { go(goal - 1); run(); });
+    deck.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { busy = true; run(); } });
+    deck.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { busy = false; run(); } });
+    let drag = null;
+    deck.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: at.p, moved: 0, id: e.pointerId, card: e.target.closest('li') }; busy = true; run(); });
+    deck.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { if (!deck.hasPointerCapture(drag.id)) deck.setPointerCapture(drag.id); tween && tween.kill(); at.p = drag.p - dx * dir / step; draw(); } });
+    const drop = e => {
+      if (!drag) return; const { moved, card, p } = drag; drag = null;
+      if (moved > 6) go(Math.round(at.p + (at.p - p) * .25)); else if (card && e.type === 'pointerup') { let d = ((cards.indexOf(card) - goal) % n + n) % n; if (d > n / 2) d -= n; go(goal + d); }
+      busy = e.pointerType === 'mouse' && deck.matches(':hover'); run();
+    };
+    deck.addEventListener('pointerup', drop); deck.addEventListener('pointercancel', drop);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .3 }).observe(deck);
+  });
+
   /* Magnetic buttons */
   if (!still && matchMedia('(hover:hover)').matches) $$('[data-magnet]').forEach(b => {
     const x = gsap.quickTo(b, 'x', { duration: .6, ease: 'power3' }), y = gsap.quickTo(b, 'y', { duration: .6, ease: 'power3' });
@@ -140,5 +171,5 @@
     b.addEventListener('pointerleave', () => { x(0); y(0); });
   });
 
-  $$('.client img,.reel img').forEach(i => { const bad = () => i.remove(); i.complete && !i.naturalWidth ? bad() : i.addEventListener('error', bad); });
+  $$('.client img').forEach(i => { const bad = () => i.remove(); i.complete && !i.naturalWidth ? bad() : i.addEventListener('error', bad); });
 })();

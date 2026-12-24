@@ -168,23 +168,27 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 @keyframes blink{0%{fill:#dde0ec}60%{fill:var(--navy)}100%{fill:var(--orange)}}
 .serv h3{font-size:clamp(1.2rem,1.55vw,1.5rem)}.serv p{margin-top:.45rem;color:var(--soft);max-width:26em}
 
-/* Clients: one quiet line of single-colour logos. The filter turns any logo white and drops its white
-   background, then the whole strip is screened onto the navy */
-.clients{color:#fff;background:var(--navy);position:relative;overflow:clip;padding-block:clamp(3.5rem,5.5vw,5.5rem) clamp(3rem,4.6vw,4.6rem)}
-.clients-head{display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:baseline;justify-content:space-between;margin-bottom:clamp(1.6rem,2.8vw,2.8rem)}
-.clients-head .more{margin:0}.clients .more:hover{color:var(--navy);background-size:100% 100%}
-.reel{overflow:hidden;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-.reel-in{display:flex;width:max-content;animation:reel 70s linear infinite}
-.reel:hover .reel-in{animation-play-state:paused}
-@keyframes reel{to{transform:translateX(-50%)}}
-[dir=rtl] .reel-in{animation-name:reel-rtl}@keyframes reel-rtl{to{transform:translateX(50%)}}
-.reel ul{display:flex}
-.reel li{position:relative;width:clamp(9.5rem,13vw,13rem);padding-bottom:2.4rem;display:grid;place-items:center;transition:opacity .4s}
-.reel img{height:clamp(6.4rem,8.8vw,8.8rem);width:100%;object-fit:contain;filter:grayscale(1) contrast(1.25) invert(1) brightness(1.35)}
-.reel img[src$=".jpeg"]{height:clamp(4.8rem,6.6vw,6.6rem)}
-.reel .nm{position:absolute;inset:auto .4rem 0;text-align:center;font-size:.86rem;line-height:1.35;color:#fff;opacity:0;transform:translateY(-.4rem);transition:opacity .3s,transform .5s var(--ease)}
-.reel:hover li{opacity:.35}.reel li:hover{opacity:1}.reel li:hover .nm{opacity:1;transform:none}
-.reel li:not(:has(img)) .nm{position:static;opacity:1;transform:none}
+/* Clients: a deck of cards. The middle one opens in white with the full-colour logo and name.
+   main.js sets --k on each card: 0 at rest, 1 in the middle */
+.clients{color:#fff;background:var(--navy);position:relative;overflow:clip;padding-block:clamp(3.5rem,5.5vw,5.5rem)}
+.clients-head{display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:center;justify-content:space-between;margin-bottom:clamp(1.8rem,3vw,3rem)}
+.clients-nav{display:flex;align-items:center;gap:.6rem}.clients-nav .more{margin:0;margin-inline-end:1.2rem}.clients .more:hover{color:var(--navy);background-size:100% 100%}
+.arrow{width:2.9rem;height:2.9rem;border-radius:50%;border:0;cursor:pointer;background:var(--lift);color:#fff;display:grid;place-items:center;transition:background .35s,color .35s}
+.arrow::before{content:"";width:.55rem;height:.55rem;border:solid currentColor;border-width:2px 2px 0 0;transform:translateX(-.1rem) rotate(45deg)}
+.arrow.prev::before,[dir=rtl] .arrow.next::before{transform:translateX(.1rem) rotate(-135deg)}[dir=rtl] .arrow.prev::before{transform:translateX(-.1rem) rotate(45deg)}
+.arrow:hover{background:var(--orange);color:var(--navy)}
+.deck{--w:clamp(8.4rem,11.5vw,11.5rem);--h:clamp(11rem,14vw,14rem);--gap:clamp(.6rem,.9vw,.9rem);position:relative;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.deck ul{display:flex;gap:var(--gap);overflow-x:auto}
+.deck li{--k:0;position:relative;isolation:isolate;overflow:hidden;flex:none;width:var(--w);height:var(--h);border-radius:1.5rem;background:var(--lift);cursor:pointer;user-select:none}
+.deck.live{height:calc(var(--h)*1.24);touch-action:pan-y;cursor:grab}.deck.live:active{cursor:grabbing}
+.deck.live ul{display:block;overflow:visible}
+.deck.live li{position:absolute;left:50%;top:50%;width:calc(var(--w)*(1 + var(--k)*.85));height:calc(var(--h)*(1 + var(--k)*.24));will-change:transform}
+.deck .mono{position:absolute;inset:0;margin:auto;width:84%;height:62%;object-fit:contain;mix-blend-mode:screen;filter:grayscale(1) contrast(1.25) invert(1) brightness(1.35);opacity:.82}
+.deck .front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem 1.2rem;color:var(--navy);background:#fff;clip-path:circle(calc(var(--k)*72%))}
+.deck .front>*{transform:translateY(calc((1 - var(--k))*1.6rem));opacity:calc(var(--k)*2.2 - 1.2)}
+.deck .front img{height:56%;max-width:88%;object-fit:contain;margin-bottom:.5rem}
+.deck .front strong{font:700 clamp(1.02rem,1.25vw,1.22rem)/1.3 var(--title);max-width:15em}
+.deck .front span{margin-top:.3rem;font-size:.86rem;color:var(--soft)}
 .client{height:10rem;border-radius:1.6rem;background:#fff;color:var(--navy);padding:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;font-size:.95rem;line-height:1.4;font-weight:500}
 .client img{height:4.8rem;max-width:100%;object-fit:contain}
 
@@ -335,6 +339,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
   .step:nth-of-type(n) .wrap{justify-content:flex-start}
   .rail{display:none}
   .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(241,243,247,0) 45%,var(--paper) 75%)}
+  .clients-nav{width:100%}.clients-nav .more{margin-inline-end:auto}
   .ask .btn:not(.pale){--bg:var(--orange);--fg:var(--navy);--dot:var(--navy);--fg2:#fff}
   .head,.reg{grid-template-columns:1fr}.story-row,.serv{grid-template-columns:minmax(0,1fr)}
   .dm{margin-bottom:1.1rem;width:3rem;height:3rem}.world path{stroke-width:4.5}.comet{r:9px}
@@ -356,4 +361,4 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
   .sector ul{grid-template-columns:1fr 1fr}.sector .client{padding:.9rem;font-size:.88rem}
 }
 @media(max-width:560px){.form,.mods{grid-template-columns:minmax(0,1fr)}.dots{grid-template-columns:repeat(10,1fr);gap:6px}}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.comet{display:none}.reel{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.comet{display:none}}
