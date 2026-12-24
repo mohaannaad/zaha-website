@@ -33,6 +33,9 @@ body{timeline-scope:--hero,--band}.dawn{view-timeline:--hero block 0px}.band{vie
 @keyframes over-hero{from{--nb:rgba(30,28,104,.42);--nf:blur(12px) brightness(.68) saturate(1.5);--nl:rgba(255,255,255,.22);--nt:#fff;--np:rgba(255,255,255,.18)}to{--nb:rgba(255,255,255,.18);--nf:blur(12px) contrast(.64) brightness(1.18) saturate(1.8);--nl:rgba(255,255,255,.7);--nt:var(--ink);--np:rgba(255,255,255,.5);--ng:0 0 9px rgba(255,255,255,.8)}}
 @keyframes over-band{from,to{--nb:rgba(255,255,255,.06);--nf:blur(12px) saturate(1.5);--nl:rgba(255,255,255,.22);--nt:#fff;--np:rgba(255,255,255,.18);--ng:none}}
 }
+/* Scrolling down slides the bar away, scrolling up brings it back. Browsers without this query simply keep it in view. */
+html{container-type:scroll-state}.bar-top{transition:translate .5s cubic-bezier(.4,0,.2,1)}
+@container scroll-state(scrolled:bottom){.bar-top:not(:has(:focus-visible)){translate:0 -102%}}
 .logo{margin-inline-end:auto}.logo img{width:3.5rem;height:3.5rem}
 .links{position:absolute;left:50%;translate:-50%;display:flex;gap:.1rem;white-space:nowrap}
 .links a{display:flex;align-items:center;gap:.35rem;padding:.5rem .85rem;border-radius:.7rem;font-size:.95rem;font-weight:400;color:var(--nt);transition:color .2s,background .2s}
