@@ -98,17 +98,17 @@
 
   /* Step visuals: advance while on screen, stop for good once someone picks a step */
   $$('[data-cycle]').forEach(box => {
-    const btns = $$('button[aria-pressed]', box), seal = $('.seal', box), rows = $$('.id dl div', box);
+    const btns = $$('button[aria-pressed]', box), seal = $('.seal', box), rows = $$('.id dl div', box), panes = $$('.pane', box);
     let i = 0, timer, stopped = still;
     const go = n => {
       i = n; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === n));
       if (seal) { seal.dataset.step = n; $('output', seal).textContent = btns[n].dataset.note; }
-      rows.forEach((r, k) => r.classList.toggle('on', k <= n));
+      rows.forEach((r, k) => r.classList.toggle('on', k <= n)); panes.forEach((p, k) => p.classList.toggle('on', k === n));
     };
     const halt = () => { clearInterval(timer); box.classList.remove('auto'); };
     btns.forEach((b, k) => b.addEventListener('click', () => { stopped = true; halt(); go(k); }));
     let visible = false;
-    const run = () => { halt(); if (visible && !stopped) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), 3200); } };
+    const run = () => { halt(); if (visible && !stopped) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), +box.dataset.cycle || 3200); } };
     if ('hover' in box.dataset && matchMedia('(hover:hover)').matches) {
       btns.forEach((b, k) => b.addEventListener('pointerenter', () => { halt(); go(k); })); box.addEventListener('pointerleave', run);
     }
@@ -179,12 +179,6 @@
     card.addEventListener('pointerleave', () => { to = [0, 0]; });
   });
 
-  /* Clients: the two sets of eight fade into each other, tile by tile */
-  $$('.mates').forEach(box => {
-    $$('li', box).forEach((li, i) => li.style.setProperty('--i', i)); let clock;
-    if (still) return;
-    new IntersectionObserver(([e]) => { clearInterval(clock); if (e.isIntersecting) clock = setInterval(() => box.classList.toggle('turn'), 4200); }, { threshold: .3 }).observe(box);
-  });
 
   /* Magnetic buttons */
   if (!still && matchMedia('(hover:hover)').matches) $$('[data-magnet]').forEach(b => {
