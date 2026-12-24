@@ -70,8 +70,6 @@
 
     /* Numbers count up once */
     $$('[data-count]').forEach(el => { const end = +el.dataset.count, o = { v: 0 }; gsap.to(o, { v: end, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate: () => el.textContent = Math.round(o.v) }); });
-    if ($('.ring')) gsap.from('.ring .v', { strokeDasharray: '0 100', duration: 2, ease: 'expo.out', scrollTrigger: { trigger: '.ring', start: 'top 85%', once: true } });
-    if (wide && $('.bento')) gsap.from('.bento .cell', { y: i => 60 + (i % 3) * 60, ease: 'none', scrollTrigger: { trigger: '.bento', start: 'top bottom', end: 'top 25%', scrub: true } });
 
     /* First regulator card recedes as the second lands on it */
     if (wide && $('.reg.a')) gsap.to('.reg.a', { scale: .93, ease: 'none', scrollTrigger: { trigger: '.reg.b', start: 'top bottom', end: 'top 100px', scrub: true } });
@@ -106,7 +104,12 @@
     };
     const halt = () => { clearInterval(timer); box.classList.remove('auto'); };
     btns.forEach((b, k) => b.addEventListener('click', () => { stopped = true; halt(); go(k); }));
-    new IntersectionObserver(([e]) => { halt(); if (e.isIntersecting && !stopped) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), 3200); } }, { threshold: .35 }).observe(box);
+    let visible = false;
+    const run = () => { halt(); if (visible && !stopped) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), 3200); } };
+    if ('hover' in box.dataset && matchMedia('(hover:hover)').matches) {
+      btns.forEach((b, k) => b.addEventListener('pointerenter', () => { halt(); go(k); })); box.addEventListener('pointerleave', run);
+    }
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: .35 }).observe(box);
     go(0);
   });
 

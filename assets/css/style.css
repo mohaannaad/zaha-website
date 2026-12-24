@@ -67,6 +67,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 /* Particle story */
 .story{position:relative;color:var(--navy);background:var(--paper)}
 .sky{background:var(--paper);position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;overflow:hidden}
+@keyframes turn{to{transform:rotate(360deg)}}
 /* Oversized logo petals, barely tinted, turning slowly behind everything */
 .aura{position:absolute;left:50%;top:50%;width:max(118vw,150vh);translate:-50% -50%;animation:turn 160s linear infinite;will-change:transform}
 .aura path{fill:#fff;fill-opacity:.11;stroke:var(--amber);stroke-opacity:.42;stroke-width:1px;vector-effect:non-scaling-stroke}
@@ -96,42 +97,34 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .head{display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem 4rem;align-items:end;margin-bottom:clamp(2.5rem,5vw,5rem)}
 .head p{color:var(--haze);font-size:1.04rem;max-width:32em}
 
-/* Bento */
-.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(clamp(13.5rem,17vw,18rem),auto);gap:clamp(.7rem,1.1vw,1.1rem)}
-.cell{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r);padding:clamp(1.4rem,2.2vw,2.3rem);background:var(--lift);display:flex;flex-direction:column;justify-content:flex-end}
+/* Number cards (utilities page) */
+.cell{border-radius:var(--r);padding:clamp(1.4rem,2.2vw,2.3rem);background:var(--lift);display:flex;flex-direction:column;justify-content:flex-end}
 .cell b{display:block;font-size:clamp(2.4rem,3.7vw,3.8rem);font-weight:500;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
 [lang=ar] .cell b{letter-spacing:-.03em;line-height:1.3;font-size:clamp(2rem,3vw,3.1rem)}
 .cell span.t{max-width:21em;margin-top:.5rem;font-size:1rem;line-height:1.5}
-.c1{grid-column:span 7;grid-row:span 2;background:var(--amber);color:var(--navy)}.c1 b{font-size:clamp(4rem,8vw,8.4rem)}
-[lang=ar] .c1 b{font-size:clamp(3rem,5.6vw,5.9rem)}
-.c2{grid-column:span 5;background:#fff;color:var(--navy)}
-.c3{grid-column:span 5;flex-direction:row;justify-content:space-between;align-items:flex-end;gap:1rem}
-.c4{grid-column:span 5;grid-row:span 1;background:#fff;color:var(--navy)}
-.c5{grid-column:span 4}.c6{grid-column:span 3;background:var(--sand);color:var(--navy)}
-.slips{position:absolute;z-index:-1;inset:-20% -8% -20% 54%;display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;transform:rotate(-14deg)}
-[dir=rtl] .slips{inset:-20% 54% -20% -8%;transform:rotate(14deg)}
-.slips>div{display:grid;gap:1rem;align-content:start;animation:climb 26s linear infinite}
-.slips>div:nth-child(2){animation-direction:reverse;animation-duration:32s}
-.slip{height:10.5rem;border-radius:1rem;background:#fff;padding:1rem;display:grid;gap:.5rem;align-content:start;opacity:.92}
-.slip::before{content:"";width:1.7rem;height:1.7rem;border-radius:50%;background:var(--flame)}
-.slip i{height:.45rem;border-radius:9rem;background:#dfe2ee}.slip i:nth-child(1){width:80%;background:var(--navy)}.slip i:nth-child(2){width:55%}.slip i:nth-child(3){width:70%}
-.slip i:last-child{width:42%;height:.95rem;margin-top:.6rem;background:var(--sand)}
-@keyframes climb{to{transform:translateY(-50%)}}
-.ring{width:clamp(6rem,8.5vw,9rem);flex:none;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:15;stroke:rgba(255,255,255,.17)}.ring .v{stroke:var(--flame);stroke-linecap:round;stroke-dasharray:70 100}
-.grid{position:absolute;inset:0 0 66%;z-index:-1;background:radial-gradient(circle,var(--amber) 2.2px,transparent 2.8px) 0 0/15px 15px;-webkit-mask:linear-gradient(100deg,transparent 20%,#000 45%,#000 55%,transparent 80%) 0 0/250% 100%;mask:linear-gradient(100deg,transparent 20%,#000 45%,#000 55%,transparent 80%) 0 0/250% 100%;animation:sweep 6s ease-in-out infinite alternate;opacity:.65}
-.c4 b,.c4 .t{position:relative}
-@keyframes sweep{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
-.petals{position:absolute;z-index:-1;width:50%;inset-inline-end:-10%;top:-30%;animation:turn 40s linear infinite}
-@keyframes turn{to{transform:rotate(360deg)}}
-.petals .tone{fill:var(--amber);fill-opacity:.5;mix-blend-mode:multiply}
-.pulse{position:absolute;top:1.8rem;inset-inline-start:2rem;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--flame)}
-.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--flame);animation:ping 2s ease-out infinite}
-@keyframes ping{to{transform:scale(5);opacity:0}}
 
-[lang=ar] .c1::after{content:"";position:absolute;inset:35% 0 0;z-index:-1;background:linear-gradient(transparent,var(--amber) 48%)}
+/* Numbers strip: one row, the active column opens */
+#numbers{padding-block:clamp(4rem,6.5vw,6.5rem) clamp(2.5rem,4vw,4rem)}
+#numbers .head{margin-bottom:clamp(1.8rem,3vw,3rem)}
+.strip{display:flex;gap:.6rem;height:clamp(14rem,17.5vw,17rem)}
+.strip button{position:relative;isolation:isolate;overflow:hidden;flex:1 1 0;min-width:0;border:0;padding:0;cursor:pointer;text-align:start;color:#fff;background:var(--lift);border-radius:1.4rem;transition:flex-grow .9s var(--ease),background .5s,color .4s}
+.strip button[aria-pressed=true]{flex-grow:3.4;background:var(--amber);color:var(--navy)}
+.strip b{position:absolute;inset-inline-start:1.15rem;bottom:1.3rem;font-size:clamp(1.6rem,2.1vw,2.1rem);font-weight:500;letter-spacing:-.04em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:0 100%;transition:transform .9s var(--ease)}
+[dir=rtl] .strip b{transform-origin:100% 100%;letter-spacing:-.01em}
+.strip i{font-style:normal}.strip i.w{font-size:.56em;margin-inline-start:.28em}
+[lang=ar] .strip b{font-size:clamp(1.45rem,1.85vw,1.9rem)}
+.strip [aria-pressed=true] b{transform:translateY(-3.6rem) scale(1.95)}
+.strip .t{position:absolute;inset-inline-start:1.25rem;bottom:1.3rem;width:17rem;min-height:3em;line-height:1.5;opacity:0;transform:translateY(1rem);transition:opacity .2s,transform .3s}
+.strip [aria-pressed=true] .t{opacity:1;transform:none;transition:opacity .5s .35s,transform .8s .3s var(--ease)}
+.rings{position:absolute;z-index:-1;inset-inline-end:-3.5rem;top:-3.5rem;width:16rem;max-width:none;opacity:0;transform:rotate(-70deg) scale(.7);transition:opacity .5s,transform 1.3s var(--ease)}
+.rings path{fill:#fff;fill-opacity:.13;stroke:var(--navy);stroke-opacity:.28;stroke-width:.8}
+.strip [aria-pressed=true] .rings{opacity:1;transform:none}
+.strip button::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--navy);transform:scaleX(0);transform-origin:0 0}
+[dir=rtl] .strip button::after{transform-origin:100% 0}
+.strip.auto button[aria-pressed=true]::after{animation:fill 3.2s linear}
+
 /* Stacking regulator cards */
-.stack{background:var(--navy);color:#fff;padding-bottom:clamp(5rem,9vw,9rem)}
+.stack{position:relative;background:var(--navy);color:#fff;padding-bottom:clamp(5rem,9vw,9rem)}
 .reg{position:sticky;top:6.2rem;border-radius:var(--r);min-height:min(32rem,calc(100svh - 8rem));padding:clamp(1.5rem,3.6vw,4rem);display:grid;grid-template-columns:1fr 1fr;gap:2.5rem 4rem;align-items:center;transform-origin:50% 0;overflow:hidden}
 .reg+.reg{margin-top:1.2rem}
 .reg.a{background:#fff;color:var(--navy)}.reg.b{background:var(--sand);color:var(--navy)}
@@ -230,6 +223,8 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .steps button{position:relative;overflow:hidden;width:100%;text-align:start;border:0;cursor:pointer;background:var(--lift);color:#fff;border-radius:1.4rem;padding:1.25rem 1.5rem;transition:background .5s,color .4s}
 .steps span{color:var(--haze);transition:color .4s}
 .steps button[aria-pressed=true]{background:var(--amber);color:var(--navy)}.steps button[aria-pressed=true] span{color:var(--navy)}
+.petals{position:absolute;z-index:-1;animation:turn 40s linear infinite}
+.petals .tone{fill:var(--amber);fill-opacity:.5;mix-blend-mode:multiply}
 .id{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.586;width:100%;max-width:33rem;justify-self:center;border-radius:1.8rem;background:#fff;color:var(--navy);padding:clamp(1.3rem,2.2vw,2.1rem);display:flex;flex-direction:column;justify-content:space-between}
 .id .petals{width:70%;top:-34%;inset-inline-end:-20%}
 .id .photo{width:21%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--navy) 0 19%,transparent 20%),radial-gradient(ellipse at 50% 100%,var(--navy) 0 41%,transparent 42%),var(--sand)}
@@ -310,8 +305,11 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
   .rail{display:none}.route path{stroke-width:6}
   .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(241,243,247,0) 45%,var(--paper) 75%)}
   .head,.reg{grid-template-columns:1fr}.serv li{grid-template-columns:1fr}
-  .bento>*{grid-column:1/-1!important}.c1{min-height:27rem}
-  .slips{inset:-20% -10% 30% 25%}[dir=rtl] .slips{inset:-20% 25% 30% -10%}
+  .rings{width:12rem}
+  .strip{flex-direction:column;height:auto;gap:.5rem}
+  .strip button{flex:none;height:4rem;transition:height .7s var(--ease),background .5s,color .4s}.strip button[aria-pressed=true]{height:9.5rem}
+  .strip b{bottom:auto;top:50%;translate:0 -50%;transform-origin:0 50%}[dir=rtl] .strip b{transform-origin:100% 50%}
+  .strip [aria-pressed=true] b{transform:translateY(-1.7rem) scale(1.5)}
   .reg{position:relative;top:0;min-height:0}
   .client{width:12.5rem;height:10rem}
   .hero-row p{font-size:1rem}
