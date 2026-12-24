@@ -125,6 +125,15 @@
     });
   });
 
+  /* Clients page: open one sector, move on by itself on wide screens; a pick holds it for longer */
+  $$('.secs').forEach(box => {
+    const secs = $$('.sec', box), flat = matchMedia('(max-width:900px)'); let i = 0, timer, seen = false;
+    const go = n => { i = n; secs.forEach((s, k) => { s.classList.toggle('open', k === n); $('button', s).setAttribute('aria-expanded', k === n); }); };
+    const plan = ms => { clearTimeout(timer); const run = seen && !still && !flat.matches; box.classList.toggle('auto', run && ms === 4200); if (run) timer = setTimeout(() => { go((i + 1) % secs.length); plan(4200); }, ms); };
+    secs.forEach((s, k) => $('button', s).addEventListener('click', () => { go(flat.matches && k === i ? -1 : k); plan(12000); }));
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(4200); }, { threshold: .4 }).observe(box);
+  });
+
   /* Careers traits: 11 x 7 dots, one behaviour each. fn returns [glow 0..1, shift x, shift y] */
   const X = 11, Y = 7, mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), near = (d, w) => Math.max(0, 1 - Math.abs(d) / w);
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return s - Math.floor(s); };
