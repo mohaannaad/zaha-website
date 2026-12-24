@@ -306,8 +306,17 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .vals li:nth-child(2)::before{transform:rotate(33deg)}.vals li:nth-child(3)::before{width:3.2rem;height:3.2rem;margin-block:-.4rem 1.35rem}
 .vals p{margin-top:.5rem;color:var(--soft);max-width:25em}.sheet .vals p{color:var(--haze)}
 .serve{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.7rem,1.1vw,1.1rem);margin-bottom:clamp(4rem,7vw,7rem)}
-.serve div{border-radius:var(--r);padding:clamp(1.5rem,2.6vw,2.8rem);background:var(--orange);color:var(--navy)}.serve div+div{background:#fff}
-.serve ul{margin-top:clamp(2rem,4vw,4rem)}.serve li{padding:.8rem 0;border-top:1px solid rgba(13,18,57,.18);font-size:1.1rem}
+.serve>div{position:relative;isolation:isolate;overflow:hidden;border-radius:1.6rem;padding:clamp(1.4rem,2.2vw,2.2rem);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:inset 0 0 0 1px rgba(255,255,255,.11);transition:box-shadow .5s}
+.serve>div::before,.serve .dotfield{content:"";position:absolute;inset:0;z-index:-1;transition:opacity .7s}
+.serve>div::before{opacity:.32;background:radial-gradient(70% 85% at 100% 0,var(--orange) 0,rgba(245,143,41,.45) 32%,rgba(245,143,41,.08) 66%,transparent 82%)}
+.serve .dotfield{opacity:.2;background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/13px 13px;-webkit-mask:radial-gradient(55% 75% at 100% 0,#000,transparent);mask:radial-gradient(55% 75% at 100% 0,#000,transparent)}
+[dir=rtl] .serve>div::before,[dir=rtl] .serve .dotfield{transform:scaleX(-1)}
+.serve>div:hover{box-shadow:inset 0 0 0 1px rgba(245,143,41,.55)}.serve>div:hover::before{opacity:.75}
+.serve ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:clamp(1.8rem,3vw,3rem)}
+.serve li{padding-inline-start:1.1rem;border-inline-start:1px solid rgba(255,255,255,.13);line-height:1.45}.serve li:first-child{padding:0;border:0}
+.serve .dm{display:block;width:3.1rem;height:3.1rem;margin-bottom:1rem}.serve .dm circle{fill:rgba(143,155,224,.26)}.serve .dm .on{fill:var(--orange)}.serve>div:hover .dm .on{animation:blink 1s calc(var(--d)*45ms) both}
+[dir=rtl] .serve li:last-child .dm{transform:scaleX(-1)}
+.serv.flat{margin-top:0}
 .people li{display:grid;grid-template-columns:.8fr 1.2fr;gap:.5rem 2.5rem;padding:1.7rem 0;border-top:1px solid #d5d9e8}.people li:last-child{border-bottom:1px solid #d5d9e8}
 .people small{display:block;font:400 .98rem/1.7 var(--font);color:var(--soft)}.people p{color:var(--soft)}
 /* Clients page: everyone at once; a soft light moves from card to card */
@@ -335,6 +344,10 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .fits h3{font-size:clamp(1.15rem,1.4vw,1.4rem)}.fits p{margin-top:.35rem;font-size:.92rem;line-height:1.6;color:#c5cae4}
 @media(max-width:1100px){.fits{grid-template-columns:repeat(6,minmax(0,1fr))}.fits li{grid-column:span 2}.fits li:nth-child(n+4){grid-column:span 3}.fits li:nth-child(n+4) canvas{max-width:15rem}}
 @media(max-width:760px){.fits{grid-template-columns:minmax(0,1fr)}.fits li,.fits li:nth-child(n+4){grid-column:auto;display:grid;grid-template-columns:7rem 1fr;gap:1.1rem;align-items:center;padding:1rem 1.2rem}.fits canvas{margin:0}}
+.fits.wide{grid-template-columns:repeat(3,minmax(0,1fr))}.fits.wide li{display:grid;grid-template-columns:8.6rem 1fr;gap:1.4rem;align-items:center;padding:1.5rem}.fits.wide canvas{margin:0}
+@media(max-width:1100px){.fits.wide{grid-template-columns:minmax(0,1fr)}.fits.wide li,.fits.wide li:nth-child(n+4){grid-column:auto}}
+@media(max-width:760px){.fits.wide li{grid-template-columns:7rem 1fr;gap:1.1rem;padding:1rem 1.2rem}}
+@media(max-width:560px){.serve>div{padding:1.3rem}.serve ul{gap:.6rem}.serve li{padding-inline-start:.7rem;font-size:.92rem}.serve .dm{width:2.6rem;height:2.6rem}}
 .form{background:#fff;border-radius:var(--r);padding:clamp(1.3rem,2.8vw,3rem);display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.5rem;box-shadow:inset 0 0 0 1px rgba(13,18,57,.05)}
 .form .full{grid-column:1/-1}.form>div{min-width:0}
 .form label{display:block;font-size:.88rem;font-weight:500;margin-bottom:.4rem}

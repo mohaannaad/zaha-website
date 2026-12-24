@@ -142,7 +142,11 @@
     (x, y, t) => { const p = t / 2.6 + hash(x, y), g = hash(x + Math.floor(p) * 3, y + 9); return [g > .74 ? Math.sin((p % 1) * Math.PI) ** 2 : 0, 0, 0]; },
     (x, y, t) => { const d = (rtl ? -x : x) + Math.abs(y) * .9, h = ((t * 3.4) % 15) - 6; return [Math.max(near(d - h, 1), near(d - h + 2.6, 1) * .45), 0, 0]; },
     (x, y, t) => { const w = Math.sin(x * .62 + t * 1.7) * 1.25; return [Math.max(near(y, 1), near(y, 2) * .5), 0, w]; },
-    (x, y, t, m) => { const d = Math.hypot(x - m[0], y - m[1]), r = (t * 3.6) % 9, g = near(d - r, 1.3) * Math.min(1, 1.5 - r / 6); return [Math.max(g, near(d, .9)), 0, 0]; }
+    (x, y, t, m) => { const d = Math.hypot(x - m[0], y - m[1]), r = (t * 3.6) % 9, g = near(d - r, 1.3) * Math.min(1, 1.5 - r / 6); return [Math.max(g, near(d, .9)), 0, 0]; },
+    /* About: a person comes into view under a passing scan; rings close in on one point; steps climb */
+    (x, y, t) => { const on = Math.hypot(x, y + 1.8) < 1.4 || (y >= 1 && Math.abs(x) <= y + .5), s = Math.sin(t * 1.1) * 6.5, k = near(x - s, 2.6); return [on ? .72 + k * .28 : k * .3, 0, 0]; },
+    (x, y, t) => { const d = Math.hypot(x, y), r = 6 - (t * 2.6) % 6; return [Math.max(near(d - r, 1) * Math.min(1, 1.35 - r / 6), near(d, .9)), 0, 0]; },
+    (x, y, t) => { const c = ((rtl ? -x : x) + 5) / 2, i = Math.round(c), up = 3 - y; if (Math.abs(c - i) > .1 || c < 0) return [0, 0, 0]; const q = (t * .9) % 6.5, h = 1 + (i * 1.2) * ease(Math.max(0, Math.min(1, q - i * .4))) * ease(Math.min(1, 6.5 - q)); return [Math.max(0, Math.min(1, h - up)), 0, 0]; }
   ];
   $$('canvas[data-fit]').forEach(cv => {
     const c = cv.getContext('2d'), act = acts[+cv.dataset.fit], card = cv.closest('li'); let w, u, on = false, m = [0, 0], to = [0, 0], t0 = 0, raf;
