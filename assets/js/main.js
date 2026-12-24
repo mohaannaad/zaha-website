@@ -179,33 +179,11 @@
     card.addEventListener('pointerleave', () => { to = [0, 0]; });
   });
 
-  /* Clients deck: endless, moves one card at a time, can be dragged */
-  $$('.deck').forEach(deck => {
-    const cards = $$('li', deck), n = cards.length, dir = rtl ? -1 : 1, section = deck.closest('section');
-    let step, grow, goal = 0, busy = false, seen = false, tween; const at = { p: 0 };
-    deck.classList.add('live');
-    const draw = () => cards.forEach((c, i) => {
-      let d = ((i - at.p) % n + n) % n; if (d > n / 2) d -= n;
-      const near = Math.max(0, 1 - Math.abs(d)), k = near * near * (3 - 2 * near);
-      c.style.setProperty('--k', k.toFixed(4));
-      const x = d * step + Math.sign(d) * Math.min(1, Math.abs(d)) * grow / 2;
-      c.style.transform = `translate(-50%,-50%) translateX(${(x * dir).toFixed(2)}px)`; c.style.visibility = Math.abs(d) > n / 2 - .6 ? 'hidden' : 'visible';
-    });
-    const size = () => { const s = getComputedStyle(cards[0]), w = parseFloat(s.width) / (1 + parseFloat(s.getPropertyValue('--k') || 0) * .85); step = w + parseFloat(getComputedStyle($('ul', deck)).columnGap || 12); grow = w * .85; draw(); };
-    const go = to => { goal = to; tween && tween.kill(); if (still) { at.p = to; draw(); } else tween = gsap.to(at, { p: to, duration: .85, ease: 'power3.inOut', onUpdate: draw }); };
-    cards[0].style.setProperty('--k', 0); size(); addEventListener('resize', size);
-    let clock; const run = () => { clearInterval(clock); if (seen && !busy && !still) clock = setInterval(() => go(goal + 1), 2200); };
-    $('.next', section).addEventListener('click', () => { go(goal + 1); run(); }); $('.prev', section).addEventListener('click', () => { go(goal - 1); run(); });
-    let drag = null;
-    deck.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: at.p, moved: 0, id: e.pointerId, card: e.target.closest('li') }; busy = true; run(); });
-    deck.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { if (!deck.hasPointerCapture(drag.id)) deck.setPointerCapture(drag.id); tween && tween.kill(); at.p = drag.p - dx * dir / step; draw(); } });
-    const drop = e => {
-      if (!drag) return; const { moved, card, p } = drag; drag = null;
-      if (moved > 6) go(Math.round(at.p + (at.p - p) * .25)); else if (card && e.type === 'pointerup') { let d = ((cards.indexOf(card) - goal) % n + n) % n; if (d > n / 2) d -= n; go(goal + d); }
-      busy = false; run();
-    };
-    deck.addEventListener('pointerup', drop); deck.addEventListener('pointercancel', drop);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .3 }).observe(deck);
+  /* Clients: the two sets of eight fade into each other, tile by tile */
+  $$('.mates').forEach(box => {
+    $$('li', box).forEach((li, i) => li.style.setProperty('--i', i)); let clock;
+    if (still) return;
+    new IntersectionObserver(([e]) => { clearInterval(clock); if (e.isIntersecting) clock = setInterval(() => box.classList.toggle('turn'), 4200); }, { threshold: .3 }).observe(box);
   });
 
   /* Magnetic buttons */
