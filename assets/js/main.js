@@ -41,7 +41,14 @@
     const r = here.getBoundingClientRect(), h = header.getBoundingClientRect();
     glow.style.opacity = 1; glow.style.width = r.width + 'px'; glow.style.transform = `translateX(${r.left - h.left}px)`;
   };
-  const top = () => header.classList.toggle('scrolled', scrollY > 30);
+  let from = scrollY;
+  const top = () => {
+    const y = scrollY; header.classList.toggle('scrolled', y > 30);
+    if (y < 120) header.classList.remove('away');
+    else if (Math.abs(y - from) < 6) return;
+    else { const down = y > from; if (down && !header.classList.contains('away') && !nav.classList.contains('open')) setSub(false); header.classList.toggle('away', down); }
+    from = y;
+  };
   addEventListener('scroll', top, { passive: true }); addEventListener('resize', light); top(); light(); document.fonts.ready.then(light);
 
   /* Particle story follows the scroll */

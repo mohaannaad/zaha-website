@@ -34,7 +34,11 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .btn.dark{--bg:var(--navy);--fg:#fff;--dot:var(--orange);--fg2:var(--navy)}
 
 /* Header: solid white at the top, frosted glass once the page scrolls */
-.header{position:fixed;inset:1.1rem var(--x) auto;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:clamp(1.2rem,2.4vw,2.6rem);width:max-content;max-width:calc(100% - 2*var(--x));margin-inline:auto;height:4.1rem;padding-inline:1.1rem .6rem;color:var(--text);font-size:.92rem;transform:translateY(0);transition:height .5s var(--ease),inset .5s var(--ease)}
+/* Scrolling down fades the bar out, scrolling up brings it back. Its parts fade, not the header itself, so the glass keeps its blur on the way. */
+@property --bar{syntax:"<number>";inherits:true;initial-value:1}
+.header::before,.header>*{opacity:var(--bar)}.header.away:not(:has(:focus-visible,.nav.open)) .glow{opacity:0!important}
+.header.away:not(:has(:focus-visible,.nav.open)){--bar:0;pointer-events:none}
+.header{position:fixed;inset:1.1rem var(--x) auto;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:clamp(1.2rem,2.4vw,2.6rem);width:max-content;max-width:calc(100% - 2*var(--x));margin-inline:auto;height:4.1rem;padding-inline:1.1rem .6rem;color:var(--text);font-size:.92rem;transform:translateY(0);transition:--bar .55s cubic-bezier(.4,0,.2,1),height .5s var(--ease),inset .5s var(--ease)}
 .header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:99rem;background:var(--card);box-shadow:0 0 0 1px rgba(13,18,57,.035),0 4px 16px -8px rgba(13,18,57,.08);transition:background .4s,box-shadow .4s}
 .header.scrolled{height:3.7rem;top:.7rem}
 .header.scrolled .nav>a,.header.scrolled .sub-btn{color:var(--text)}
