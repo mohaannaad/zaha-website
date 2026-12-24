@@ -220,7 +220,7 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 /* Clients: two slow lanes of white cards that drift in opposite directions and fade at the edges */
 .who-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin-bottom:clamp(1.8rem,3vw,2.8rem)}.who-top .more{margin:0}
 .lanes{--gap:1rem;direction:ltr;display:grid;gap:var(--gap);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-.lane{display:flex;width:max-content;animation:drift 120s linear infinite}.lane.back{animation-duration:140s;animation-direction:reverse}
+.lane{display:flex;width:max-content;animation:drift 120s linear infinite}.lane.rev{animation-duration:140s;animation-direction:reverse}
 .lanes:hover .lane{animation-play-state:paused}
 @keyframes drift{to{transform:translateX(-50%)}}
 .lane ul{display:flex;flex:none;gap:var(--gap);padding-inline-end:var(--gap)}
