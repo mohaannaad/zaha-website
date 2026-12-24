@@ -20,16 +20,16 @@ h1{font-size:clamp(2.2rem,4.5vw,3.9rem);line-height:1.08}h2{font-size:clamp(1.6r
 .under{margin:-1.1rem 0 1.8rem;color:var(--soft)}
 .skip{position:fixed;top:-5rem;inset-inline-start:1rem;z-index:99;padding:.6rem 1rem;background:#fff;border-radius:.6rem}.skip:focus{top:1rem}
 
-/* Header: a floating sheet of white frosted glass */
-.bar-top{position:sticky;top:.8rem;z-index:20;margin:.8rem 0 -5.4rem;color:var(--ink)}
-.bar-top .wrap{position:relative;display:flex;align-items:center;gap:.6rem;width:min(1840px,100% - clamp(1.6rem,3vw,3rem));height:4.6rem;padding-inline:1.2rem 1rem}
-.bar-top .wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:1.4rem;background:var(--nb);backdrop-filter:var(--nf);-webkit-backdrop-filter:var(--nf);box-shadow:inset 0 0 0 1px var(--nl),0 14px 34px -22px rgba(20,16,74,.4);transition:background .3s}
+/* Header: clear glass fixed to the top edge, full width */
+.bar-top{position:sticky;top:0;z-index:20;margin-bottom:-4.6rem;color:var(--ink)}
+.bar-top .wrap{position:relative;display:flex;align-items:center;gap:.6rem;width:100%;height:4.6rem;padding-inline:clamp(1rem,3vw,3rem)}
+.bar-top .wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--nb);backdrop-filter:var(--nf);-webkit-backdrop-filter:var(--nf);box-shadow:inset 0 -1px 0 var(--nl);transition:background .3s}
 /* Very clear glass. Over the navy areas it turns smoky with white text, over light ones it stays white with navy text.
    Browsers without view timelines keep the first, safer values. */
 .bar-top{--nb:rgba(255,255,255,.55);--nf:blur(18px) saturate(1.7);--nl:rgba(255,255,255,.7);--nt:var(--ink);--np:rgba(255,255,255,.55)}
 @supports(timeline-scope:--a){
 body{timeline-scope:--hero,--band}.dawn{view-timeline:--hero block 0px}.band{view-timeline:--band block 0px}
-.bar-top{animation:over-hero linear both,over-band linear;animation-timeline:--hero,--band;animation-range:exit-crossing calc(100% - 51px) exit-crossing calc(100% - 49px),exit-crossing calc(0% - 50px) exit-crossing calc(100% - 50px)}
+.bar-top{animation:over-hero linear both,over-band linear;animation-timeline:--hero,--band;animation-range:exit-crossing calc(100% - 38px) exit-crossing calc(100% - 36px),exit-crossing calc(0% - 37px) exit-crossing calc(100% - 37px)}
 @keyframes over-hero{from{--nb:rgba(30,28,104,.42);--nf:blur(12px) brightness(.68) saturate(1.5);--nl:rgba(255,255,255,.22);--nt:#fff;--np:rgba(255,255,255,.18)}to{--nb:rgba(255,255,255,.18);--nf:blur(12px) contrast(.64) brightness(1.18) saturate(1.8);--nl:rgba(255,255,255,.7);--nt:var(--ink);--np:rgba(255,255,255,.5);--ng:0 0 9px rgba(255,255,255,.8)}}
 @keyframes over-band{from,to{--nb:rgba(255,255,255,.06);--nf:blur(12px) saturate(1.5);--nl:rgba(255,255,255,.22);--nt:#fff;--np:rgba(255,255,255,.18);--ng:none}}
 }
