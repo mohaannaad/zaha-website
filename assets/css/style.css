@@ -204,7 +204,9 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .mates li{position:relative;height:8.4rem;border-radius:1.2rem;background:#151a45;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .mates span{position:absolute;inset:0;display:grid;place-items:center;padding:1.1rem;text-align:center;transition:opacity .9s ease;transition-delay:calc(var(--i,0)*90ms)}
 .mates span+span,.mates.turn span{opacity:0}.mates.turn span+span{opacity:1}
-.mates img{width:100%;height:100%;max-width:7.2rem;object-fit:contain;mix-blend-mode:screen;filter:grayscale(1) contrast(1.25) invert(1) brightness(1.35);opacity:.9}.mates li{isolation:isolate}
+/* the sixth file has no margin of its own */
+.mates li:nth-child(6) span:first-child img{height:4.4rem}
+.mates img{width:100%;height:6.2rem;max-width:7.2rem;object-fit:contain;mix-blend-mode:screen;filter:grayscale(1) contrast(1.25) invert(1) brightness(1.35);opacity:.9}.mates li{isolation:isolate}
 .mates strong{font:700 1.05rem/1.4 var(--title);color:#fff}
 @media(max-width:1000px){.mates-row{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.mates{grid-template-columns:1fr 1fr;gap:.6rem}.mates li{height:7rem}}
 .client{height:10rem;border-radius:1.6rem;background:#fff;color:var(--navy);padding:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;font-size:.95rem;line-height:1.4;font-weight:500}
