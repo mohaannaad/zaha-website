@@ -44,8 +44,8 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .header.scrolled .nav>a,.header.scrolled .sub-btn{color:var(--text)}
 .header.scrolled::before{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 4px 18px -8px rgba(8,11,38,.12)}
 /* The logo stands on its own at the page edge, level with the bar; the language flag mirrors it on the other side */
-.logo{position:fixed;z-index:61;top:1.4rem;inset-inline-start:1.5rem;transition:top .5s var(--ease);view-transition-name:logo}.logo img{display:block;width:3.5rem;height:3.5rem;transition:width .5s var(--ease),height .5s var(--ease)}
-.header.scrolled~.logo{top:.95rem}.header.scrolled~.logo img{width:3.2rem;height:3.2rem}
+.logo{position:fixed;z-index:61;top:1.2rem;inset-inline-start:2.1rem;transition:top .5s var(--ease);view-transition-name:logo}.logo img{display:block;width:3.9rem;height:3.9rem;transition:width .5s var(--ease),height .5s var(--ease)}
+.header.scrolled~.logo{top:.8rem}.header.scrolled~.logo img{width:3.5rem;height:3.5rem}
 @media(max-width:1000px){.logo{top:1.6rem;inset-inline-start:calc(var(--x) + 1rem)}.logo img{width:3.1rem;height:3.1rem}.header.scrolled~.logo{top:1.12rem}.header.scrolled~.logo img{width:2.85rem;height:2.85rem}}
 .nav{display:flex;align-items:stretch;height:100%;gap:.35rem}
 .nav>a,.sub-btn{display:flex;align-items:center;gap:.5rem;padding:0 .8rem;background:none;border:0;cursor:pointer;color:var(--nav);font-weight:450;transition:color .3s}
