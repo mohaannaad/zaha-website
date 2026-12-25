@@ -21,6 +21,7 @@
   /* With a mouse the list closes soon after the pointer leaves it; the short wait lets the pointer cross the gap below the button */
   const hasSub = $('.has-sub'); let leave = 0;
   hasSub.addEventListener('pointerenter', () => clearTimeout(leave));
+  addEventListener('wheel', e => { if (!nav.classList.contains('open') && !hasSub.contains(e.target)) setSub(false); }, { passive: true });
   hasSub.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !nav.classList.contains('open')) leave = setTimeout(setSub, 260, false); });
   /* Light / dark: remembered on this device */
   const root = document.documentElement, mode = $('.mode'), tint = $('meta[name=theme-color]');
