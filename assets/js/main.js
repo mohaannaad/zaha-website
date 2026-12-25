@@ -18,6 +18,10 @@
   subBtn.addEventListener('click', () => setSub(!sub.classList.contains('open')));
   $$('.nav a').forEach(a => a.addEventListener('click', () => menu(false)));
   document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) setSub(false); });
+  /* With a mouse the list closes soon after the pointer leaves it; the short wait lets the pointer cross the gap below the button */
+  const hasSub = $('.has-sub'); let leave = 0;
+  hasSub.addEventListener('pointerenter', () => clearTimeout(leave));
+  hasSub.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !nav.classList.contains('open')) leave = setTimeout(setSub, 260, false); });
   /* Light / dark: remembered on this device */
   const root = document.documentElement, mode = $('.mode'), tint = $('meta[name=theme-color]');
   const label = () => { const d = root.dataset.theme === 'dark', t = d ? mode.dataset.light : mode.dataset.dark; mode.title = t; mode.setAttribute('aria-label', t); if (tint) tint.content = d ? '#080b22' : '#f1f3f7'; };
@@ -46,8 +50,9 @@
     const y = scrollY; header.classList.toggle('scrolled', y > 30);
     if (y < 120) header.classList.remove('away');
     else if (Math.abs(y - from) < 6) return;
-    else { const down = y > from; if (down && !header.classList.contains('away') && !nav.classList.contains('open')) setSub(false); header.classList.toggle('away', down); }
+    else { const down = y > from; header.classList.toggle('away', down); }
     from = y;
+    if (!nav.classList.contains('open') && !hasSub.matches(':hover') && !$(':focus-visible', hasSub)) setSub(false);
   };
   addEventListener('scroll', top, { passive: true }); addEventListener('resize', light); top(); light(); document.fonts.ready.then(light);
 
