@@ -99,6 +99,15 @@
     if (live) { const len = live.getTotalLength(); gsap.fromTo(live, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.4, ease: 'power2.inOut', scrollTrigger: { trigger: '.world', start: 'top 75%', once: true } }); }
     /* Lists arrive in sequence */
     $$('[data-list]').forEach(l => gsap.from(l.children, { opacity: 0, y: 34, duration: 1, ease: 'expo.out', stagger: .06, clearProps: 'transform,opacity', scrollTrigger: { trigger: l, start: 'top 86%', once: true } }));
+    /* Home, from the numbers down: every block settles into place as the page moves, and lifts away again on the way back */
+    if ($('.facts')) {
+      const groups = [['.figs .head p'], ['.facts li'], ['.nat'], ['.story-row .more'], ['.world'], ['.serv li'], ['.names .row'], ['.belt'], ['.ask']];
+      groups.forEach(([q]) => $$(q).forEach(el => {
+        const flat = el.matches('p,a.more,.row,.belt'), first = Math.min(...[...el.parentNode.children].filter(k => k.matches(q) && Math.abs(k.offsetTop - el.offsetTop) < 8).map(k => k.offsetLeft)), across = wide ? Math.abs(el.offsetLeft - first) / innerWidth : 0, late = rtl ? 0 : across;
+        const lag = 130 * (rtl && wide ? Math.max(0, .6 - across) : late);
+        gsap.from(el, { y: wide ? 110 : 60, scale: flat ? 1 : .95, opacity: 0, rotationX: wide && !flat ? 9 : 0, transformPerspective: 1300, transformOrigin: '50% 0%', ease: 'power2.out', scrollTrigger: { trigger: el, start: `clamp(top bottom-=${10 + lag})`, end: `clamp(top bottom-=${innerHeight * .34 + lag})`, scrub: 1.1 } });
+      }));
+    }
     ScrollTrigger.refresh();
   });
 
@@ -131,7 +140,7 @@
 
   /* One dot per million records, filled when seen */
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: .3 });
-  $$('.dots').forEach(d => seen.observe(d));
+  $$('.dots,.facts li').forEach(d => seen.observe(d));
 
   /* Forms open the visitor's email app. Replace send() with an API call in development. */
   $$('form[data-mail]').forEach(form => {
