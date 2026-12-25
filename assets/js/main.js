@@ -105,7 +105,7 @@
       groups.forEach(([q]) => $$(q).forEach(el => {
         const flat = el.matches('p,a.more,.row,.belt'), first = Math.min(...[...el.parentNode.children].filter(k => k.matches(q) && Math.abs(k.offsetTop - el.offsetTop) < 8).map(k => k.offsetLeft)), across = wide ? Math.abs(el.offsetLeft - first) / innerWidth : 0, late = rtl ? 0 : across;
         const lag = 130 * (rtl && wide ? Math.max(0, .6 - across) : late);
-        gsap.from(el, { y: wide ? 110 : 60, scale: flat ? 1 : .95, opacity: 0, rotationX: wide && !flat ? 9 : 0, transformPerspective: 1300, transformOrigin: '50% 0%', ease: 'power2.out', scrollTrigger: { trigger: el, start: `clamp(top bottom-=${10 + lag})`, end: `clamp(top bottom-=${innerHeight * .34 + lag})`, scrub: 1.1 } });
+        gsap.from(el, { y: wide ? 110 : 60, scale: flat ? 1 : .93, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: `clamp(top bottom-=${10 + lag})`, end: `clamp(top bottom-=${innerHeight * .24 + lag})`, scrub: 1.1 } });
       }));
     }
     ScrollTrigger.refresh();
