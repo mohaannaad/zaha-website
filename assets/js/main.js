@@ -152,10 +152,30 @@
       digits.forEach((s, k) => roll(s, +p[k] || 0, p[k].trim())); roll(mark, n, arabic(u) ? '' : u); if (word) roll(word, n, arabic(u) ? u : '');
       caps.forEach((e, k) => e.classList.toggle('on', k === n)); segs.forEach((e, k) => { e.classList.toggle('on', k === n); e.setAttribute('aria-pressed', k === n); });
     };
-    segs.forEach((b, k) => b.addEventListener('click', () => show(k)));
+    /* The section holds still while the scroll walks through the six figures, then the page moves on.
+       Where the block is taller than the screen, or motion is reduced, it stays a normal section. */
+    const figs = box.closest('.figs'), inner = box.parentNode; let hold = false, st;
+    if (figs && !still) {
+      const top = () => $('.header').offsetHeight, travel = () => innerHeight * .34 * data.length;
+      const measure = () => {
+        const h = inner.offsetHeight, room = innerHeight - top(); hold = h + 24 <= room;
+        figs.classList.toggle('hold', hold); figs.style.setProperty('--pin', top() + (room - h) / 2 + 'px'); figs.style.setProperty('--travel', (hold ? travel() : 0) + 'px');
+        box.classList.toggle('run', !hold && box.classList.contains('run'));
+      };
+      const lead = () => parseFloat(getComputedStyle(figs).paddingTop) - parseFloat(figs.style.getPropertyValue('--pin'));
+      const walk = p => {
+        if (!hold) return;
+        const at = Math.min(p * data.length, data.length - .001), n = Math.floor(at);
+        segs.forEach((e, k) => e.style.setProperty('--f', k < n ? 1 : k > n ? 0 : p === 1 ? 1 : at - n)); if (n !== i) show(n);
+      };
+      measure(); ScrollTrigger.addEventListener('refreshInit', measure);
+      st = ScrollTrigger.create({ trigger: figs, start: () => `top top-=${lead()}`, end: () => `+=${travel()}`, invalidateOnRefresh: true, onUpdate: t => walk(t.progress), onRefresh: t => walk(t.progress) });
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+    segs.forEach((b, k) => b.addEventListener('click', () => { if (hold) lenis.scrollTo(st.start + (st.end - st.start) * (k + .5) / data.length); else show(k); }));
     box.addEventListener('animationend', e => { if (e.animationName === 'seg') show((i + 1) % data.length); });
-    document.fonts.ready.then(() => { show(0); addEventListener('resize', () => show(i)); });
-    if (!still) new IntersectionObserver(([e]) => box.classList.toggle('run', e.isIntersecting), { threshold: .4 }).observe(box);
+    document.fonts.ready.then(() => { show(i); addEventListener('resize', () => show(i)); });
+    if (!still) new IntersectionObserver(([e]) => box.classList.toggle('run', e.isIntersecting && !hold), { threshold: .4 }).observe(box);
   });
 
   /* One dot per million records, filled when seen */

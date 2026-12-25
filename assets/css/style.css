@@ -131,6 +131,9 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .segs button{border:0;background:none;padding:.5rem 0 0;text-align:start;color:#8f97c4;font-size:.94rem;cursor:pointer;transition:color .4s}.segs button:is(:hover,.on){color:#fff}.segs span{display:block;margin-top:.8rem;white-space:nowrap}
 .segs i{display:block;height:2px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.16)}.segs i::after{content:"";display:block;height:100%;background:var(--orange);transform:scaleX(0);transform-origin:0 0}[dir=rtl] .segs i::after{transform-origin:100% 0}
 .segs .on i::after{transform:none}.meter.run .segs .on i::after{animation:seg 3.6s linear both}.meter.run:hover .segs .on i::after{animation:none}
+/* Held section: --travel is the extra scroll, --pin the resting place, --f how far each figure has been read */
+.figs.hold::after{content:"";display:block;height:var(--travel)}.figs.hold>.wrap{position:sticky;top:var(--pin)}
+.figs.hold .segs i::after,.figs.hold .segs .on i::after{transform:scaleX(var(--f,0));animation:none}
 @keyframes seg{from{transform:scaleX(0)}}
 @media(max-width:700px){.meter::before{width:17rem;margin-top:-13rem;inset-inline-end:-7rem}.now{flex-direction:column;align-items:flex-start;gap:.5rem}.caps{font-size:1rem;border:0;padding:0;min-height:0}.segs{gap:.4rem}.segs span{font-size:.72rem;letter-spacing:-.02em}}
 
