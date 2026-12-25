@@ -95,6 +95,8 @@
     const say = SplitText.create('.say', { type: 'words' });
     gsap.from(say.words, { opacity: .16, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.say', start: 'top 80%', end: 'bottom 45%', scrub: true } });
     }
+    /* What it covers: the words light up one after another */
+    $$('.cloud').forEach(l => gsap.from(l.children, { opacity: .14, stagger: .12, ease: 'none', scrollTrigger: { trigger: l, start: 'top 82%', end: 'bottom 58%', scrub: true } }));
     const live = $('.world .live');
     if (live) { const len = live.getTotalLength(); gsap.fromTo(live, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.4, ease: 'power2.inOut', scrollTrigger: { trigger: '.world', start: 'top 75%', once: true } }); }
     /* Lists arrive in sequence */
@@ -118,22 +120,102 @@
     if (!still) new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(() => { i = (i + 1) % n; draw(); }, 1900 + q * 250); }, { threshold: .4 }).observe(track);
   });
 
+  /* A held section: it rests on screen while the scroll walks through its n steps, then the page moves on.
+     Where the block is taller than the screen, or motion is reduced, it stays a normal section. */
+  const holdOn = (host, inner, n, each, step, change = () => {}) => {
+    const api = { on: false, to: k => lenis.scrollTo(st.start + (st.end - st.start) * (k + .5) / n) }; let st;
+    if (still) return api;
+    const travel = () => innerHeight * each * n;
+    const measure = () => {
+      const top = $('.header').offsetHeight, h = inner.offsetHeight, room = innerHeight - top; api.on = h + 24 <= room;
+      host.classList.toggle('hold', api.on); host.style.setProperty('--pin', top + (room - h) / 2 + 'px'); host.style.setProperty('--travel', (api.on ? travel() : 0) + 'px'); change(api.on);
+    };
+    const lead = () => parseFloat(getComputedStyle(host).paddingTop) - parseFloat(host.style.getPropertyValue('--pin'));
+    const walk = t => { if (!api.on) return; const at = Math.min(t.progress * n, n - .001), k = Math.floor(at); step(k, t.progress === 1 ? 1 : at - k); };
+    measure(); ScrollTrigger.addEventListener('refreshInit', measure);
+    st = ScrollTrigger.create({ trigger: host, start: () => `top top-=${lead()}`, end: () => `+=${travel()}`, invalidateOnRefresh: true, onUpdate: walk, onRefresh: walk });
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    return api;
+  };
+
+  /* Dot pictures: small line drawings sampled onto a grid of dots, which ripple from one picture to the next. w is pale, o is orange */
+  const ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const art = {
+    invoice: { w: 'M5 2h14v20l-3.500-2.500L12 22l-3.500-2.500L5 22z', o: 'M9 8h6M9 13h6' },
+    collect: { w: 'M3 14v7h18v-7', o: 'M12 2v13M7 10l5 5 5-5' },
+    settle: { w: ring(12, 12, 10), o: 'M7 12.500l4 4 7-8' },
+    report: { w: 'M3 2v19h19', o: 'M8 17v-4M13 17V7M18 17V11' },
+    approve: { w: 'M12 2l9 3v6c0 6-4 9-9 11-5-2-9-5-9-11V5z', o: 'M8 12l3 3 5-6' },
+    claim: { w: 'M4 2h11l5 5v15H4z', o: 'M12 10v8M8 14h8' },
+    audit: { w: ring(10, 10, 8) + 'M16 16l6 6', o: 'M6.500 10h7' },
+    archive: { w: 'M2 3h20v6H2zM4 9v12h16V9', o: 'M9 14h6' },
+    paper: { w: 'M8 6V2h13v16h-4M3 6h14v16H3z', o: 'M7 11h6M7 16h6' },
+    workflow: { w: 'M12 5v7M4 19v-7h16v7', o: ring(12, 4, 1.500) + ring(4, 20, 1.500) + ring(20, 20, 1.500) },
+    connect: { w: ring(8, 12, 6.500), o: ring(16, 12, 6.500) },
+    submit: { w: 'M3 14v7h18v-7', o: 'M12 16V3M7 8l5-5 5 5' },
+    track: { w: ring(12, 12, 10), o: 'M12 6v6l4 3' },
+    adjust: { w: 'M20 3L4 21', o: 'M6 2v8M2 6h8M14 18h8' },
+    drop: { w: 'M12 2c4 5 7.500 8.500 7.500 12.500a7.500 7.500 0 0 1-15 0C4.500 10.500 8 7 12 2z', o: 'M8.500 14.500a3.500 3.500 0 0 0 3.500 3.500' },
+    card: { w: 'M2 4h20v16H2z', o: ring(8, 11, 1.500) + 'M14 10h4M14 14h4M6 16h4' },
+    care: { w: ring(12, 12, 10), o: 'M12 7v10M7 12h10' },
+    move: { w: 'M2 7h18M15 2l5 5-5 5', o: 'M22 17H4M9 12l-5 5 5 5' },
+    code: { w: 'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3z', o: 'M15 15h2M21 15v2M15 21h2M21 21h.1' },
+    institution: { w: 'M2 8l10-6 10 6zM2 22h20', o: 'M6 12v6M12 12v6M18 12v6' },
+    tax: { w: 'M19 9V2H5v20l3.500-2.500L12 22', o: 'M8.500 8h6M13 16l3 3 6-7' } };
+  const N = 27, plots = {};
+  const plot = name => {
+    if (plots[name]) return plots[name];
+    const q = 6, c = Object.assign(document.createElement('canvas'), { width: N * q, height: N * q }), g = c.getContext('2d', { willReadFrequently: true }), out = {};
+    for (const tone of ['w', 'o']) {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N * q, N * q); g.setTransform(q, 0, 0, q, 1.500 * q, 1.500 * q); g.lineWidth = 1.250; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(art[name][tone]));
+      const d = g.getImageData(0, 0, N * q, N * q).data, v = out[tone] = new Float32Array(N * N);
+      for (let i = 0; i < N * N; i++) { let sum = 0; for (let y = 0; y < q; y++) for (let x = 0; x < q; x++) sum += d[(((i / N | 0) * q + y) * N * q + (i % N) * q + x) * 4 + 3]; v[i] = Math.min(1, sum / (q * q * 255) * 1.700); }
+    }
+    return plots[name] = out;
+  };
+  $$('canvas.glyph').forEach(cv => {
+    const names = cv.dataset.glyphs.split(' '), c = cv.getContext('2d'), host = cv.closest('a') || cv, W = new Float32Array(N * N), O = new Float32Array(N * N);
+    let to = plot(names[0]), born = -9, from = null, w = 0, on = false, raf, over = 0, aim = 0, now = 0;
+    const paint = t => {
+      now = t; const u = w / N, mid = (N - 1) / 2; over += (aim - over) * .08; c.clearRect(0, 0, w, w);
+      for (let i = 0; i < N * N; i++) {
+        const x = i % N, y = i / N | 0, d = Math.hypot(x - mid, y - mid), k = Math.max(0, Math.min(1, (t - born) * 2 - d * .055)), e = k * k * (3 - 2 * k);
+        W[i] = from ? from.w[i] + (to.w[i] - from.w[i]) * e : to.w[i]; O[i] = from ? from.o[i] + (to.o[i] - from.o[i]) * e : to.o[i];
+        const v = Math.max(W[i], O[i]), edge = Math.max(0, 1 - Math.pow(d / (N * .56), 4)), wave = still ? 0 : Math.max(0, Math.sin(d * .55 - t * 2.200)) ** 6, bump = from && k < 1 ? Math.sin(k * Math.PI) * .22 : 0;
+        const r = u * (.085 + .3 * v + (.05 + .09 * over) * wave * (1 - v) + bump * (1 - v)), a = (.2 + .22 * wave * (1 + over)) * edge * (1 - v) + v;
+        c.fillStyle = O[i] >= W[i] && O[i] > .04 ? `rgba(245,143,41,${a})` : `rgba(${143 + 100 * W[i] | 0},${155 + 89 * W[i] | 0},${224 + 27 * W[i] | 0},${a})`;
+        if (a > .01) { c.beginPath(); c.arc((x + .5) * u, (y + .5) * u, r, 0, 7); c.fill(); }
+      }
+    };
+    const loop = n => { paint(n / 1000); raf = on && requestAnimationFrame(loop); };
+    new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; cv.width = cv.height = w * d; c.setTransform(d, 0, 0, d, 0, 0); paint(now); }).observe(cv);
+    cv.pick = n => { const next = plot(names[n]); if (next === to) return; from = { w: W.slice(), o: O.slice() }; to = next; born = performance.now() / 1000; if (still) { from = null; paint(0); } };
+    if (still) return;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting === on) return; on = e.isIntersecting; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(loop); }).observe(cv);
+    host.addEventListener('pointerenter', () => aim = 1); host.addEventListener('pointerleave', () => aim = 0);
+  });
+
+  /* A soft light follows the pointer over the panels; the member card leans towards it */
+  $$('.bento a,.mesh li,.nums li,.moves article').forEach(el => el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px'); }));
+  if (!still) $$('.view:has(.id)').forEach(v => {
+    v.addEventListener('pointermove', e => { const r = v.getBoundingClientRect(); v.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 22 + 'deg'); v.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 18 + 'deg'); });
+    v.addEventListener('pointerleave', () => { v.style.removeProperty('--rx'); v.style.removeProperty('--ry'); });
+  });
+
   /* Step visuals: advance while on screen, stop for good once someone picks a step */
   $$('[data-cycle]').forEach(box => {
     const btns = $$('button[aria-pressed]', box), seal = $('.seal', box), rows = $$('.id dl div', box);
-    let i = 0, timer, stopped = still;
+    const cv = $('canvas.glyph', box); let i = 0, timer, stopped = still;
     const go = n => {
       i = n; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === n));
       if (seal) { seal.dataset.step = n; $('output', seal).textContent = btns[n].dataset.note; }
-      rows.forEach((r, k) => r.classList.toggle('on', k <= n));
+      rows.forEach((r, k) => r.classList.toggle('on', k <= n)); if (cv && cv.pick) cv.pick(n);
     };
     const halt = () => { clearInterval(timer); box.classList.remove('auto'); };
-    btns.forEach((b, k) => b.addEventListener('click', () => { stopped = true; halt(); go(k); }));
+    const held = holdOn(box, box.firstElementChild, btns.length, .5, (n, f) => { btns.forEach((b, k) => b.style.setProperty('--f', k < n ? 1 : k > n ? 0 : f)); if (n !== i) go(n); }, on => on && halt());
+    btns.forEach((b, k) => b.addEventListener('click', () => { if (held.on) return held.to(k); stopped = true; halt(); go(k); }));
     let visible = false;
-    const run = () => { halt(); if (visible && !stopped) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), +box.dataset.cycle || 3200); } };
-    if ('hover' in box.dataset && matchMedia('(hover:hover)').matches) {
-      btns.forEach((b, k) => b.addEventListener('pointerenter', () => { halt(); go(k); })); box.addEventListener('pointerleave', run);
-    }
+    const run = () => { halt(); if (visible && !stopped && !held.on) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), +box.dataset.cycle || 3200); } };
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: .35 }).observe(box);
     go(0);
   });
@@ -152,30 +234,13 @@
       digits.forEach((s, k) => roll(s, +p[k] || 0, p[k].trim())); roll(mark, n, arabic(u) ? '' : u); if (word) roll(word, n, arabic(u) ? u : '');
       caps.forEach((e, k) => e.classList.toggle('on', k === n)); segs.forEach((e, k) => { e.classList.toggle('on', k === n); e.setAttribute('aria-pressed', k === n); });
     };
-    /* The section holds still while the scroll walks through the six figures, then the page moves on.
-       Where the block is taller than the screen, or motion is reduced, it stays a normal section. */
-    const figs = box.closest('.figs'), inner = box.parentNode; let hold = false, st;
-    if (figs && !still) {
-      const top = () => $('.header').offsetHeight, travel = () => innerHeight * .34 * data.length;
-      const measure = () => {
-        const h = inner.offsetHeight, room = innerHeight - top(); hold = h + 24 <= room;
-        figs.classList.toggle('hold', hold); figs.style.setProperty('--pin', top() + (room - h) / 2 + 'px'); figs.style.setProperty('--travel', (hold ? travel() : 0) + 'px');
-        box.classList.toggle('run', !hold && box.classList.contains('run'));
-      };
-      const lead = () => parseFloat(getComputedStyle(figs).paddingTop) - parseFloat(figs.style.getPropertyValue('--pin'));
-      const walk = p => {
-        if (!hold) return;
-        const at = Math.min(p * data.length, data.length - .001), n = Math.floor(at);
-        segs.forEach((e, k) => e.style.setProperty('--f', k < n ? 1 : k > n ? 0 : p === 1 ? 1 : at - n)); if (n !== i) show(n);
-      };
-      measure(); ScrollTrigger.addEventListener('refreshInit', measure);
-      st = ScrollTrigger.create({ trigger: figs, start: () => `top top-=${lead()}`, end: () => `+=${travel()}`, invalidateOnRefresh: true, onUpdate: t => walk(t.progress), onRefresh: t => walk(t.progress) });
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
-    }
-    segs.forEach((b, k) => b.addEventListener('click', () => { if (hold) lenis.scrollTo(st.start + (st.end - st.start) * (k + .5) / data.length); else show(k); }));
+    const figs = box.closest('.figs'), held = figs && holdOn(figs, box.parentNode, data.length, .34, (n, f) => {
+      segs.forEach((e, k) => e.style.setProperty('--f', k < n ? 1 : k > n ? 0 : f)); if (n !== i) show(n);
+    }, on => { if (on) box.classList.remove('run'); });
+    segs.forEach((b, k) => b.addEventListener('click', () => { if (held && held.on) held.to(k); else show(k); }));
     box.addEventListener('animationend', e => { if (e.animationName === 'seg') show((i + 1) % data.length); });
     document.fonts.ready.then(() => { show(i); addEventListener('resize', () => show(i)); });
-    if (!still) new IntersectionObserver(([e]) => box.classList.toggle('run', e.isIntersecting && !hold), { threshold: .4 }).observe(box);
+    if (!still) new IntersectionObserver(([e]) => box.classList.toggle('run', e.isIntersecting && !(held && held.on)), { threshold: .4 }).observe(box);
   });
 
   /* One dot per million records, filled when seen */
