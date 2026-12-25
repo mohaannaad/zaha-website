@@ -100,8 +100,8 @@
     /* Lists arrive in sequence */
     $$('[data-list]').forEach(l => gsap.from(l.children, { opacity: 0, y: 34, duration: 1, ease: 'expo.out', stagger: .06, clearProps: 'transform,opacity', scrollTrigger: { trigger: l, start: 'top 86%', once: true } }));
     /* Home, from the numbers down: every block settles into place as the page moves, and lifts away again on the way back */
-    if ($('.facts')) {
-      const groups = [['.figs .head p'], ['.facts li'], ['.nat'], ['.story-row .more'], ['.world'], ['.serv li'], ['.names .row'], ['.belt'], ['.ask']];
+    if ($('.meter')) {
+      const groups = [['.figs .head p'], ['.meter'], ['.nat'], ['.story-row .more'], ['.world'], ['.serv li'], ['.names .row'], ['.belt'], ['.ask']];
       groups.forEach(([q]) => $$(q).forEach(el => {
         const flat = el.matches('p,a.more,.row,.belt'), first = Math.min(...[...el.parentNode.children].filter(k => k.matches(q) && Math.abs(k.offsetTop - el.offsetTop) < 8).map(k => k.offsetLeft)), across = wide ? Math.abs(el.offsetLeft - first) / innerWidth : 0, late = rtl ? 0 : across;
         const lag = 130 * (rtl && wide ? Math.max(0, .6 - across) : late);
@@ -138,9 +138,29 @@
     go(0);
   });
 
+  /* Meter: digits roll to the next figure; the running line under the figure keeps the time */
+  $$('.meter').forEach(box => {
+    const data = JSON.parse(box.dataset.meter), odo = $('.odo', box), caps = $$('.caps p', box), segs = $$('.segs button', box), arabic = u => u > '\u0600';
+    const slot = (cls, order, list) => { const s = document.createElement('span'); s.className = cls; s.style.setProperty('--k', order); s.innerHTML = '<i>' + list.map(t => `<b>${t}</b>`).join('') + '</i>'; odo.append(s); return s; };
+    const word = data.some(d => arabic(d[1])) ? slot('u w', 3, data.map(d => arabic(d[1]) ? d[1] : '')) : null;
+    const digits = [0, 1, 2].map(k => slot('d', 2 - k, [...'0123456789'])), mark = slot('u', 3, data.map(d => arabic(d[1]) ? '' : d[1]));
+    const size = (s, t) => { const b = document.createElement('b'); b.className = 'probe'; b.textContent = t; s.append(b); const w = b.getBoundingClientRect().width; b.remove(); return w; };
+    const roll = (s, n, t) => { s.style.width = (t ? size(s, t) + (s === word ? parseFloat(getComputedStyle(odo).fontSize) * .16 : 0) : 0) + 'px'; s.style.opacity = t ? 1 : 0; s.firstChild.style.transform = `translateY(calc(var(--h) * ${-n}))`; };
+    let i = 0;
+    const show = n => {
+      i = n; const [v, u] = data[n], p = v.padStart(3, ' ');
+      digits.forEach((s, k) => roll(s, +p[k] || 0, p[k].trim())); roll(mark, n, arabic(u) ? '' : u); if (word) roll(word, n, arabic(u) ? u : '');
+      caps.forEach((e, k) => e.classList.toggle('on', k === n)); segs.forEach((e, k) => { e.classList.toggle('on', k === n); e.setAttribute('aria-pressed', k === n); });
+    };
+    segs.forEach((b, k) => b.addEventListener('click', () => show(k)));
+    box.addEventListener('animationend', e => { if (e.animationName === 'seg') show((i + 1) % data.length); });
+    document.fonts.ready.then(() => { show(0); addEventListener('resize', () => show(i)); });
+    if (!still) new IntersectionObserver(([e]) => box.classList.toggle('run', e.isIntersecting), { threshold: .4 }).observe(box);
+  });
+
   /* One dot per million records, filled when seen */
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: .3 });
-  $$('.dots,.facts li').forEach(d => seen.observe(d));
+  $$('.dots').forEach(d => seen.observe(d));
 
   /* Forms open the visitor's email app. Replace send() with an API call in development. */
   $$('form[data-mail]').forEach(form => {
