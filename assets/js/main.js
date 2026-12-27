@@ -6,7 +6,7 @@
   /* Smooth scroll */
   let lenis = null;
   if (!still) {
-    lenis = new Lenis({ lerp: .09, anchors: true });
+    lenis = new Lenis({ lerp: .15, wheelMultiplier: 1.15, anchors: true });
     lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   }
 
@@ -77,12 +77,12 @@
       const hero = el.closest('.hero,.inner'), step = el.closest('.step');
       SplitText.create(el, { type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'ln', onSplit: s => {
         gsap.set(el, { visibility: 'visible' });
-        return gsap.from(s.lines, { yPercent: 115, duration: 1.25, ease: step ? 'power2.out' : 'expo.out', stagger: .09, delay: hero ? .35 : 0, scrollTrigger: hero ? null : step ? { trigger: el, start: 'top 92%', end: wide ? 'top 56%' : 'top 72%', scrub: .9 } : { trigger: el, start: 'top 88%', once: true } });
+        return gsap.from(s.lines, { yPercent: 115, duration: .9, ease: step ? 'power2.out' : 'expo.out', stagger: .09, delay: hero ? .35 : 0, scrollTrigger: hero ? null : step ? { trigger: el, start: 'top 92%', end: wide ? 'top 62%' : 'top 74%', scrub: .35 } : { trigger: el, start: 'top 88%', once: true } });
       } });
     });
     if ($('.hero-row')) gsap.from('.hero-row>*', { opacity: 0, y: 30, duration: 1.2, ease: 'expo.out', stagger: .12, delay: .95 });
     /* Each solution's text settles in line by line with the scroll */
-    steps.forEach(s => gsap.from($$('p,.tags li,.more', s), { opacity: 0, y: 30, duration: 1, ease: 'power2.out', stagger: .14, scrollTrigger: { trigger: $('h2', s), start: wide ? 'top 80%' : 'top 90%', end: wide ? 'top 46%' : 'top 62%', scrub: .9 } }));
+    steps.forEach(s => gsap.from($$('p,.tags li,.more', s), { opacity: 0, y: 30, duration: 1, ease: 'power2.out', stagger: .14, scrollTrigger: { trigger: $('h2', s), start: wide ? 'top 80%' : 'top 90%', end: wide ? 'top 54%' : 'top 66%', scrub: .35 } }));
 
     /* On phones the text fades before it crosses the cloud */
     if (!wide) $$('.step-in').forEach(s => gsap.fromTo(s, { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: s, start: 'top 46%', end: 'top 24%', scrub: true } }));
@@ -108,7 +108,7 @@
       groups.forEach(([q]) => $$(q).forEach(el => {
         const flat = el.matches('p,a.more,.row,.belt'), first = Math.min(...[...el.parentNode.children].filter(k => k.matches(q) && Math.abs(k.offsetTop - el.offsetTop) < 8).map(k => k.offsetLeft)), across = wide ? Math.abs(el.offsetLeft - first) / innerWidth : 0, late = rtl ? 0 : across;
         const lag = 130 * (rtl && wide ? Math.max(0, .6 - across) : late);
-        gsap.from(el, { y: wide ? 110 : 60, scale: flat ? 1 : .93, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: `clamp(top bottom-=${10 + lag})`, end: `clamp(top bottom-=${innerHeight * .24 + lag})`, scrub: 1.1 } });
+        gsap.from(el, { y: wide ? 70 : 44, scale: flat ? 1 : .93, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: el, start: `clamp(top bottom-=${10 + lag})`, end: `clamp(top bottom-=${innerHeight * .18 + lag})`, scrub: .35 } });
       }));
     }
     ScrollTrigger.refresh();
@@ -213,7 +213,7 @@
       rows.forEach((r, k) => r.classList.toggle('on', k <= n)); if (cv && cv.pick) cv.pick(n);
     };
     const halt = () => { clearInterval(timer); box.classList.remove('auto'); };
-    const held = holdOn(box, box.firstElementChild, btns.length, .5, (n, f) => { btns.forEach((b, k) => b.style.setProperty('--f', k < n ? 1 : k > n ? 0 : f)); if (n !== i) go(n); }, on => on && halt());
+    const held = holdOn(box, box.firstElementChild, btns.length, .28, (n, f) => { btns.forEach((b, k) => b.style.setProperty('--f', k < n ? 1 : k > n ? 0 : f)); if (n !== i) go(n); }, on => on && halt());
     btns.forEach((b, k) => b.addEventListener('click', () => { if (held.on) return held.to(k); stopped = true; halt(); go(k); }));
     let visible = false;
     const run = () => { halt(); if (visible && !stopped && !held.on) { box.classList.add('auto'); timer = setInterval(() => go((i + 1) % btns.length), +box.dataset.cycle || 3200); } };
@@ -235,7 +235,7 @@
       digits.forEach((s, k) => roll(s, +p[k] || 0, p[k].trim())); roll(mark, n, arabic(u) ? '' : u); if (word) roll(word, n, arabic(u) ? u : '');
       caps.forEach((e, k) => e.classList.toggle('on', k === n)); segs.forEach((e, k) => { e.classList.toggle('on', k === n); e.setAttribute('aria-pressed', k === n); });
     };
-    const figs = box.closest('.figs'), held = figs && holdOn(figs, box.parentNode, data.length, .34, (n, f) => {
+    const figs = box.closest('.figs'), held = figs && holdOn(figs, box.parentNode, data.length, .2, (n, f) => {
       segs.forEach((e, k) => e.style.setProperty('--f', k < n ? 1 : k > n ? 0 : f)); if (n !== i) show(n);
     }, on => { if (on) box.classList.remove('run'); });
     segs.forEach((b, k) => b.addEventListener('click', () => { if (held && held.on) held.to(k); else show(k); }));

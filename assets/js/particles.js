@@ -103,7 +103,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
 
   let dpr, asp, W, H;
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight; asp = W / H;
+    dpr = Math.min(devicePixelRatio || 1, 1.5); W = canvas.clientWidth; H = canvas.clientHeight; asp = W / H;
     canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
   };
   size(); addEventListener('resize', size);
