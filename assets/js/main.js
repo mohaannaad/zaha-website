@@ -74,14 +74,15 @@
     if (still) { $$('[data-rise]').forEach(e => e.style.visibility = 'visible'); return; }
     /* Headlines rise line by line out of a mask */
     $$('[data-rise]').forEach(el => {
-      const hero = el.closest('.hero,.inner');
+      const hero = el.closest('.hero,.inner'), step = el.closest('.step');
       SplitText.create(el, { type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'ln', onSplit: s => {
         gsap.set(el, { visibility: 'visible' });
-        return gsap.from(s.lines, { yPercent: 115, duration: 1.25, ease: 'expo.out', stagger: .09, delay: hero ? .35 : 0, scrollTrigger: hero ? null : { trigger: el, start: 'top 88%', once: true } });
+        return gsap.from(s.lines, { yPercent: 115, duration: 1.25, ease: step ? 'power2.out' : 'expo.out', stagger: .09, delay: hero ? .35 : 0, scrollTrigger: hero ? null : step ? { trigger: el, start: 'top 92%', end: wide ? 'top 56%' : 'top 72%', scrub: .9 } : { trigger: el, start: 'top 88%', once: true } });
       } });
     });
     if ($('.hero-row')) gsap.from('.hero-row>*', { opacity: 0, y: 30, duration: 1.2, ease: 'expo.out', stagger: .12, delay: .95 });
-    steps.forEach(s => gsap.from($$('p,.tags li', s), { opacity: 0, y: 26, duration: 1, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: $('p', s), start: 'top 88%', once: true } }));
+    /* Each solution's text settles in line by line with the scroll */
+    steps.forEach(s => gsap.from($$('p,.tags li,.more', s), { opacity: 0, y: 30, duration: 1, ease: 'power2.out', stagger: .14, scrollTrigger: { trigger: $('h2', s), start: wide ? 'top 80%' : 'top 90%', end: wide ? 'top 46%' : 'top 62%', scrub: .9 } }));
 
     /* On phones the text fades before it crosses the cloud */
     if (!wide) $$('.step-in').forEach(s => gsap.fromTo(s, { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: s, start: 'top 46%', end: 'top 24%', scrub: true } }));
@@ -138,7 +139,7 @@
     go(0);
   });
 
-  /* Meter: digits roll to the next figure; the running line under the figure keeps the time */
+  /* Meter: digits roll to the next figure; the page scrolls through all six before it moves on */
   $$('.meter').forEach(box => {
     const data = JSON.parse(box.dataset.meter), odo = $('.odo', box), caps = $$('.caps p', box), segs = $$('.segs button', box), arabic = u => u > '\u0600';
     const slot = (cls, order, list) => { const s = document.createElement('span'); s.className = cls; s.style.setProperty('--k', order); s.innerHTML = '<i>' + list.map(t => `<b>${t}</b>`).join('') + '</i>'; odo.append(s); return s; };
@@ -152,10 +153,18 @@
       digits.forEach((s, k) => roll(s, +p[k] || 0, p[k].trim())); roll(mark, n, arabic(u) ? '' : u); if (word) roll(word, n, arabic(u) ? u : '');
       caps.forEach((e, k) => e.classList.toggle('on', k === n)); segs.forEach((e, k) => { e.classList.toggle('on', k === n); e.setAttribute('aria-pressed', k === n); });
     };
-    segs.forEach((b, k) => b.addEventListener('click', () => show(k)));
-    box.addEventListener('animationend', e => { if (e.animationName === 'seg') show((i + 1) % data.length); });
-    document.fonts.ready.then(() => { show(0); addEventListener('resize', () => show(i)); });
-    if (!still) new IntersectionObserver(([e]) => box.classList.toggle('run', e.isIntersecting), { threshold: .4 }).observe(box);
+    const sec = box.closest('.figs'), long = () => sec.offsetHeight - innerHeight, held = () => getComputedStyle(sec.firstElementChild).position === 'sticky';
+    const track = () => {
+      if (!held()) return;
+      const p = Math.max(0, Math.min(1, -sec.getBoundingClientRect().top / long())) * data.length, n = Math.min(data.length - 1, Math.floor(p));
+      segs.forEach((e, k) => e.style.setProperty('--f', Math.max(0, Math.min(1, p - k)))); if (n !== i) show(n);
+    };
+    segs.forEach((b, k) => b.addEventListener('click', () => {
+      if (!held()) return show(k);
+      const y = sec.getBoundingClientRect().top + scrollY + long() * (k + .5) / data.length; lenis ? lenis.scrollTo(y) : scrollTo(0, y);
+    }));
+    addEventListener('scroll', track, { passive: true });
+    document.fonts.ready.then(() => { show(0); track(); addEventListener('resize', () => { show(i); track(); }); });
   });
 
   /* One dot per million records, filled when seen */

@@ -130,8 +130,10 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 .segs{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(.5rem,1vw,1rem)}
 .segs button{border:0;background:none;padding:.5rem 0 0;text-align:start;color:#8f97c4;font-size:.94rem;cursor:pointer;transition:color .4s}.segs button:is(:hover,.on){color:#fff}.segs span{display:block;margin-top:.8rem;white-space:nowrap}
 .segs i{display:block;height:2px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.16)}.segs i::after{content:"";display:block;height:100%;background:var(--orange);transform:scaleX(0);transform-origin:0 0}[dir=rtl] .segs i::after{transform-origin:100% 0}
-.segs .on i::after{transform:none}.meter.run .segs .on i::after{animation:seg 3.6s linear both}.meter.run:hover .segs .on i::after{animation:none}
-@keyframes seg{from{transform:scaleX(0)}}
+.segs i::after{transform:scaleX(var(--f,0))}
+/* The section holds still while the page scrolls through the six figures */
+@media(min-height:560px) and (prefers-reduced-motion:no-preference){.js .figs{height:370svh;padding-block:0}.js .figs>.wrap{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:4.5rem}}
+@media(max-height:559px),(prefers-reduced-motion:reduce){.segs .on i::after{transform:none}}
 @media(max-width:700px){.meter::before{width:17rem;margin-top:-13rem;inset-inline-end:-7rem}.reading{flex-direction:column;align-items:flex-start;gap:.5rem}.caps{font-size:1rem;border:0;padding:0;min-height:0}.segs{gap:.4rem}.segs span{font-size:.72rem;letter-spacing:-.02em}}
 
 /* Inner-page numbers: one panel split by hairlines. The active column widens and lights up from its corner */
@@ -475,7 +477,9 @@ a{color:inherit;text-decoration:none}img,svg{display:block}button{font:inherit;c
 @keyframes reveal{from{clip-path:circle(0 at var(--tx) var(--ty))}to{clip-path:circle(150vmax at var(--tx) var(--ty))}}
 
 /* Original copy is longer than the drafts it replaced */
-.hero h1{max-width:15em;font-size:clamp(2rem,3.5vw,3.5rem);line-height:1.18}[lang=ar] .hero h1{max-width:14em;font-size:clamp(1.8rem,3vw,3rem);line-height:1.45}
+.hero h1{max-width:15em;font-size:clamp(2rem,3.05vw,3.1rem);line-height:1.2}[lang=ar] .hero h1{max-width:14em;font-size:clamp(1.8rem,2.8vw,2.8rem);line-height:1.45}
+/* the logo's own oranges */
+.btn.brand{background:linear-gradient(100deg,#fdbb52,#f58f29 48%,#ee6420)}
 .inner .hero-row p{max-width:40em}
 .stack .head{margin-bottom:clamp(2rem,3.4vw,3.2rem)}
 .prose>div p+p,.trail-text p+p{margin-top:1.1rem}.prose>div p{max-width:46em;line-height:1.85;color:#d6daee}

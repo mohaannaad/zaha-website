@@ -115,7 +115,7 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
     if (solo) return [0, 0, asp * ({ move: .6, card: .7, envelope: .72, institution: .7 }[solo] || .76)];
     if (W < 821) return [0, i ? .32 : .34, asp * (i === 4 ? .46 : .54)];
     const x = .47 * Math.min(W * .92, 1376) / W; // keeps the shape next to its text on wide screens
-    return [(i % 2 ? -x : x) * (rtl ? -1 : 1), i ? 0 : -.03, Math.min(i ? .48 : .54, asp * .29) * (i === 4 ? .9 : 1)];
+    return [(i % 2 ? -x : i ? x : x + .045) * (rtl ? -1 : 1), i ? 0 : -.03, Math.min(i ? .48 : .54, asp * .29) * (i === 4 ? .9 : 1)];
   };
   const frame = now => {
     if (on) {
