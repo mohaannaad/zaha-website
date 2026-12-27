@@ -205,3 +205,13 @@ html{container-type:scroll-state}.bar-top{transition:translate .5s cubic-bezier(
 .nums.four li{min-height:14.5rem}.nums.four li>.chart{width:calc(100% - 2.8rem)}
 .short h1,.lead h1{font-size:clamp(2.1rem,3.7vw,3.2rem)}
 @media(max-width:760px){.nums li{min-height:12.5rem}.nums.four li{min-height:14.5rem}.dawn.short:has(.wall)::after{background:linear-gradient(180deg,#1a1959 calc(100% - 16rem),rgba(40,37,124,0) calc(100% - 8rem))}}
+
+/* Original copy is longer than the drafts it replaced */
+.dawn h1{font-size:clamp(1.95rem,3.4vw,3rem);line-height:1.18}[dir=rtl] .dawn h1{line-height:1.5;font-size:clamp(1.8rem,3vw,2.6rem)}
+.under.wide{max-width:52em}.steps.c2{grid-template-columns:1fr 1fr}
+.prose .glass,.glass.prose{padding:clamp(1.4rem,2.4vw,2.1rem)}.prose p{line-height:1.85;color:var(--soft)}.prose p+p{margin-top:1rem}.prose>h2{margin:0}
+.prose.cols{columns:2;column-gap:clamp(2rem,4vw,4rem)}.prose.cols p{break-inside:avoid}
+blockquote{margin:0 0 1.8rem;padding-inline-start:1.1rem;border-inline-start:2px solid var(--orange)}blockquote p{font-size:1.1rem;font-weight:500}blockquote cite{display:block;margin-top:.3rem;font-style:normal;font-size:.92rem;color:var(--soft)}
+@media(max-width:760px){.steps.c2{grid-template-columns:minmax(0,1fr)}.prose.cols{columns:1}}
+.nums li{min-height:13.5rem}.nums.four li{min-height:17rem}
+@media(min-width:901px){.dawn:has(.wall) .say{isolation:isolate;max-width:35rem}.dawn:has(.wall) .say::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -3rem -2.5rem -2rem;background:#1a1959;filter:blur(38px);opacity:.88;border-radius:3rem}}
