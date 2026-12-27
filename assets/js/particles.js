@@ -2,7 +2,6 @@
    No dependencies. window.ZahaCloud(canvas, {rtl}) -> {set(position)}. Pass {solo: 'shape'} for a page that shows one shape. */
 window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
-  if (!gl) return null;
   const small = innerWidth < 821, N = solo ? (small ? 12000 : 26000) : small ? 14000 : 38000, R = Math.random, TAU = Math.PI * 2;
   const QR = window.ZAHA_QR, qrOn = [];
   QR.forEach((r, y) => [...r].forEach((c, x) => c === '1' && qrOn.push([x, y])));
@@ -72,12 +71,8 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
     }
   };
   const order = solo ? [solo, solo] : ['mark', 'drop', 'card', 'care', 'move', 'code'];
-  const buf = order.map(n => {
-    const a = new Float32Array(N * 3); for (let i = 0; i < N; i++) a.set(shapes[n](i), i * 3);
-    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b;
-  });
+  const pts = order.map(n => { const a = new Float32Array(N * 3); for (let i = 0; i < N; i++) a.set(shapes[n](i), i * 3); return a; });
   const seed = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) seed[i] = R();
-  const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, seed, gl.STATIC_DRAW);
 
   const VS = `attribute vec3 a,b,s;uniform float m,t,asp,scale,dpr,intro,sway;uniform vec2 off,mouse;varying vec3 c;varying float al;
   void main(){
@@ -95,18 +90,47 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
     al=(.34+.4*s.x)*clamp(d*d*.95,.3,1.2)*min(1.,intro*1.6);
   }`;
   const FS = `precision mediump float;varying vec3 c;varying float al;void main(){float d=length(gl_PointCoord-.5),a=min(1.,al*1.75)*smoothstep(.5,.28,d);gl_FragColor=vec4(c*a,a);}`;
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
-  const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
-  const U = n => gl.getUniformLocation(P, n), u = Object.fromEntries('m t asp scale dpr intro sway off mouse'.split(' ').map(n => [n, U(n)]));
-  const at = (n, b) => { const l = gl.getAttribLocation(P, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0); };
-  at('s', sb); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  // everything that lives on the graphics card; built again whenever the browser takes the card away and gives it back
+  let buf, u, at, live = false;
+  const build = () => {
+    const put = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b; };
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P);
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return false;
+    gl.useProgram(P); buf = pts.map(put);
+    u = Object.fromEntries('m t asp scale dpr intro sway off mouse'.split(' ').map(n => [n, gl.getUniformLocation(P, n)]));
+    at = (n, b) => { const l = gl.getAttribLocation(P, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0); };
+    at('s', put(seed)); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
+  };
+
+  // stand-in drawn without the graphics card, so the shape never disappears
+  const flat = canvas.cloneNode(), pen = flat.getContext('2d'), N2 = Math.min(N, small ? 6000 : 11000), tint = ['#f58f29', '#f07317', '#fcba78'];
+  const swap = gpu => { live = gpu; canvas.style.display = gpu ? '' : 'none'; if (gpu) flat.remove(); else canvas.after(flat); };
+  const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const sketch = (i, f, t, sc, ox, oy, intro) => {
+    const A = pts[i], B = pts[i + 1], w = flat.width, h = flat.height; pen.clearRect(0, 0, w, h); pen.globalAlpha = .8 * Math.min(1, intro * 1.6);
+    for (let k = 0; k < 3; k++) {
+      pen.fillStyle = tint[k];
+      for (let n = 0; n < N2; n++) {
+        const j = n * 3, s0 = seed[j], s1 = seed[j + 1], s2 = seed[j + 2]; if ((s2 < .62 ? 0 : s2 < .84 ? 1 : 2) !== k) continue;
+        let p = clamp(f * 1.7 - s0 * .7); p = p * p * (3 - 2 * p); const go = Math.sin(p * Math.PI), g = .009 + go * .34;
+        let x = A[j] + (B[j] - A[j]) * p, y = A[j + 1] + (B[j + 1] - A[j + 1]) * p, z = A[j + 2] + (B[j + 2] - A[j + 2]) * p;
+        const X = x, Y = y; x += Math.sin(Y * 3 + t * .6 + s1 * 6) * g; y += Math.cos(X * 3 + t * .5 + s2 * 6) * g; z += Math.sin(X * 2 + s0 * 6) * g;
+        const r = Math.sin(t * .35) * .38 + mx * .3 + go * .5, v = my * .22, c = Math.cos(r), q = Math.sin(r), cv = Math.cos(v), sv = Math.sin(v);
+        const x1 = c * x + q * z, z1 = -q * x + c * z, y1 = cv * y + sv * z1, z2 = -sv * y + cv * z1, d = 3.4 / (3.4 - z2), e = dpr * (1.1 + s1 * s1 * 1.5) * d;
+        pen.fillRect((x1 * sc * d / asp + ox + 1) / 2 * w, (1 - y1 * sc * d - oy) / 2 * h, e, e);
+      }
+    }
+  };
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); swap(false); size(); });
+  canvas.addEventListener('webglcontextrestored', () => { if (build()) { swap(true); size(); } });
 
   let dpr, asp, W, H;
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 1.5); W = canvas.clientWidth; H = canvas.clientHeight; asp = W / H;
-    canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
+    dpr = Math.min(devicePixelRatio || 1, 1.5); const c = live ? canvas : flat; W = c.clientWidth; H = c.clientHeight; asp = W / H;
+    c.width = W * dpr; c.height = H * dpr; if (live) gl.viewport(0, 0, c.width, c.height);
   };
-  size(); addEventListener('resize', size);
+  swap(!!gl && !gl.isContextLost() && build()); size(); addEventListener('resize', size);
 
   let target = 0, pos = 0, mx = 0, my = 0, tx = 0, ty = 0, on = true, t0 = performance.now();
   if (!still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
@@ -122,10 +146,11 @@ window.ZahaCloud = (canvas, { rtl = false, still = false, solo = '' } = {}) => {
       const t = (now - t0) / 1000; pos += (target - pos) * (still ? 1 : .085); mx += (tx - mx) * .05; my += (ty - my) * .05;
       const i = Math.min(order.length - 2, Math.floor(pos)), f = Math.min(1, pos - i), e = f * f * (3 - 2 * f), A = place(i), B = place(i + 1), L = k => A[k] + (B[k] - A[k]) * e;
       const intro = still ? 1 : 1 - Math.pow(1 - Math.min(1, t / 2.4), 4);
+      if (!live) sketch(i, f, still ? 0 : t, L(2), L(0), L(1), intro); else {
       at('a', buf[i]); at('b', buf[i + 1]);
       gl.uniform1f(u.m, f); gl.uniform1f(u.t, still ? 0 : t); gl.uniform1f(u.asp, asp); gl.uniform1f(u.scale, L(2)); gl.uniform1f(u.dpr, dpr * (small ? .85 : 1) * 1.05); gl.uniform1f(u.intro, intro); gl.uniform1f(u.sway, 1);
       gl.uniform2f(u.off, L(0), L(1)); gl.uniform2f(u.mouse, mx, my);
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N); }
     }
     requestAnimationFrame(frame);
   };
